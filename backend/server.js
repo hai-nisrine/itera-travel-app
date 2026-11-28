@@ -4,6 +4,7 @@ import cors from 'cors';
 import pool from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import accessibilityRoutes from './routes/accessibilityRoutes.js';
+import organizerRoutes from './routes/organizerRoutes.js';
 
 dotenv.config();
 
@@ -16,6 +17,7 @@ app.use(express.json());
 //api prefix marks these as backend endpoints, not frontend pages
 app.use('/api/accessibility', accessibilityRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/organizer', organizerRoutes);
 
 try {
     const result = await pool.query('SELECT NOW()');
