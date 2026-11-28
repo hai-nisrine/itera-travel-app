@@ -4,6 +4,7 @@ import ProtectedRoute from './components/ProtectedRoute.jsx'
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import AccessibilityProfile from './pages/AccessibilityProfile.jsx'
+import NewDraft from './pages/organizer/NewDraft.jsx'
 
 // Placeholders until pages 4 and 6 are merged. Their owners swap these for the real pages.
 function Placeholder({ title }) {
@@ -47,10 +48,10 @@ function AppRoutes() {
       />
 
       {/* Organizer */}
-      <Route
-        path="/organizer/new"
-        element={<ProtectedRoute role="organizer"><Placeholder title="New draft" /></ProtectedRoute>}
-      />
+     <Route
+       path="/organizer/new"
+       element={<ProtectedRoute role="organizer"><NewDraft /></ProtectedRoute>}
+     />
 
       <Route path="/dashboard" element={<Navigate to="/home" replace />} />
       <Route path="*" element={<RootRedirect />} />
