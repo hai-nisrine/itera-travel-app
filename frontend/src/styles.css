@@ -458,3 +458,61 @@ textarea {
   border-color: var(--purple);
   color: #fff;
 }
+/* role toggle: "I'm a traveler / I'm a travel agency" */
+.role-toggle {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px;
+  margin-bottom: 22px;
+}
+
+.role-toggle-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  background: var(--orange);
+  border-radius: 999px;
+  transition: transform .2s ease;
+}
+
+.role-toggle-thumb.right {
+  transform: translateX(100%);
+}
+
+.role-toggle button {
+  position: relative;
+  z-index: 1;
+  background: none;
+  border: none;
+  font: 600 14px 'Inter', sans-serif;
+  color: var(--ink);
+  padding: 10px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.role-toggle button[aria-checked="true"] {
+  color: #fff;
+}
+
+.role-toggle button:focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 2px;
+}
+
+/* the agency form is longer: let the form side scroll instead of cutting off the button */
+.auth-form-wrap {
+  min-height: 0;
+  overflow-y: auto;
+  justify-content: flex-start;
+}
+
+.auth-form-wrap > form {
+  margin: auto 0;
+}
