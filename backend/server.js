@@ -1,4 +1,4 @@
-import express from 'express';
+﻿import express from 'express';
 import dotenv from 'dotenv';
 import cors from 'cors';
 import pool from './config/db.js';
@@ -8,6 +8,7 @@ import organizerRoutes from './routes/organizerRoutes.js';
 import activitiesRoutes from './routes/activitiesRoutes.js';
 import preferencesRoutes from './routes/preferencesRoutes.js';
 import matchesRoutes from './routes/matchesRoutes.js';
+import tripsRoutes from './routes/tripsRoutes.js';
 
 
 dotenv.config();
@@ -25,6 +26,7 @@ app.use('/api/organizer', organizerRoutes);
 app.use('/api/activities', activitiesRoutes);
 app.use('/api/users/me/preferences', preferencesRoutes);
 app.use('/api/matches', matchesRoutes);
+app.use('/api/trips', tripsRoutes);
 
 try {
     const result = await pool.query('SELECT NOW()');
