@@ -1,7 +1,10 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import pool from '../config/db.js';
 import { findUserByEmail, findUserById, createUser } from '../models/userModel.js';
-import { getAccessibilityProfile } from '../models/accessibilityModel.js';
+import { getAccessibilityProfile, saveAccessibilityProfile } from '../models/accessibilityModel.js';
+import { createOrganizerProfile, getOrganizerProfile } from '../models/organizerModel.js';
+import { validateSignup } from '../validators/signupValidator.js';
 
 const SALT_ROUNDS = 10;
 
@@ -17,33 +20,62 @@ function signToken(user) {
     );
 }
 
-// traveler -> accessibility profile, organizer -> organizer profile (added in PR #2)
+// traveler -> accessibility profile, organizer -> organizer profile
 async function loadProfile(user) {
     if (user.role === 'traveler') return (await getAccessibilityProfile(user.id)) ?? null;
+    if (user.role === 'organizer') return (await getOrganizerProfile(user.id)) ?? null;
     return null;
 }
 
 export async function signup(req, res) {
+    const { error, data } = validateSignup(req.body);
+    if (error) return res.status(400).json({ error });
+
+    const client = await pool.connect();
     try {
-        const { name, email, phone_number, password } = req.body;
-
-        if (!name || !email || !password) {
-            return res.status(400).json({ error: 'Name, email, and password are required.' });
-        }
-
-        const cleanEmail = normalizeEmail(email);
-        const existing = await findUserByEmail(cleanEmail);
+        const existing = await findUserByEmail(data.email);
         if (existing) {
             return res.status(409).json({ error: 'Email already registered.' });
         }
 
-        const password_hash = await bcrypt.hash(password, SALT_ROUNDS);
-        const user = await createUser({ name, email: cleanEmail, phone_number, password_hash, role: 'traveler' });
+        const password_hash = await bcrypt.hash(data.password, SALT_ROUNDS);
 
-        res.status(201).json({ token: signToken(user), user: publicUser(user), profile: null });
+        // user + profile are saved together: if the profile fails, the user is rolled back
+        await client.query('BEGIN');
+
+        let user;
+        let profile;
+        if (data.role === 'traveler') {
+            user = await createUser(
+                { name: data.name, email: data.email, phone_number: data.phone_number, password_hash, role: 'traveler' },
+                client
+            );
+            profile = await saveAccessibilityProfile(
+                { user_id: user.id, ...data.needs, additional_info: data.additional_info },
+                client
+            );
+        } else {
+            user = await createUser(
+                { name: data.contact_name, email: data.email, phone_number: data.phone, password_hash, role: 'organizer' },
+                client
+            );
+            profile = await createOrganizerProfile(
+                { user_id: user.id, agency_name: data.agency_name, contact_name: data.contact_name, city: data.city, phone: data.phone },
+                client
+            );
+        }
+
+        await client.query('COMMIT');
+        res.status(201).json({ token: signToken(user), user: publicUser(user), profile });
     } catch (err) {
+        await client.query('ROLLBACK').catch(() => {});
+        if (err.code === '23505') {
+            return res.status(409).json({ error: 'Email already registered.' });
+        }
         console.error(err);
         res.status(500).json({ error: 'Something went wrong during signup.' });
+    } finally {
+        client.release();
     }
 }
 
