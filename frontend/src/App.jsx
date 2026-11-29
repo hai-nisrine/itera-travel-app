@@ -5,9 +5,10 @@ import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import AccessibilityProfile from './pages/AccessibilityProfile.jsx'
 import NewDraft from './pages/organizer/NewDraft.jsx'
+import Home from './pages/Home.jsx'
 
-// Placeholders until pages 4 and 6 are merged. Their owners swap these for the real pages.
-function Placeholder({ title }) {
+// Temporary view for the trip-details route until that page is implemented.
+  function Placeholder({ title }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   return (
@@ -40,7 +41,7 @@ function AppRoutes() {
       />
       <Route
         path="/home"
-        element={<ProtectedRoute role="traveler"><Placeholder title="Traveler home" /></ProtectedRoute>}
+        element={<ProtectedRoute role="traveler"><Home /></ProtectedRoute>}
       />
       <Route
         path="/trips/:id"

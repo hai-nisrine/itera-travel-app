@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import PageShell from '../components/PageShell.jsx'
 import AuthLayout from '../components/AuthLayout.jsx'
+import RoleToggle from '../components/RoleToggle.jsx'
 import { useAuth, homeFor } from '../context/AuthContext.jsx'
 import loginHero from '../assets/login-hero.jpg'
 
 export default function Login() {
   const { login, loading, error } = useAuth()
   const navigate = useNavigate()
+  const [role, setRole] = useState('traveler') // only changes the subtitle
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
@@ -21,8 +23,14 @@ export default function Login() {
     <PageShell overlap>
       <AuthLayout heroSide="right" heroImage={loginHero}>
         <form onSubmit={handleSubmit}>
+             <RoleToggle value={role} onChange={setRole} />
+
           <h1>Welcome back 👋</h1>
-          <p className="sub">Log in to continue planning travel around your needs.</p>
+          <p className="sub">
+            {role === 'organizer'
+              ? 'Log in to draft and manage your trips.'
+              : 'Log in to continue planning travel around your needs.'}
+          </p>
 
           <div className="field">
             <label>Email</label>

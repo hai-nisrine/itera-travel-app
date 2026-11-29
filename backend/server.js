@@ -5,6 +5,10 @@ import pool from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import accessibilityRoutes from './routes/accessibilityRoutes.js';
 import organizerRoutes from './routes/organizerRoutes.js';
+import activitiesRoutes from './routes/activitiesRoutes.js';
+import preferencesRoutes from './routes/preferencesRoutes.js';
+import matchesRoutes from './routes/matchesRoutes.js';
+
 
 dotenv.config();
 
@@ -18,6 +22,9 @@ app.use(express.json());
 app.use('/api/accessibility', accessibilityRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/organizer', organizerRoutes);
+app.use('/api/activities', activitiesRoutes);
+app.use('/api/users/me/preferences', preferencesRoutes);
+app.use('/api/matches', matchesRoutes);
 
 try {
     const result = await pool.query('SELECT NOW()');
