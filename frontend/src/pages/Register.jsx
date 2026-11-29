@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import PageShell from '../components/PageShell.jsx'
 import AuthLayout from '../components/AuthLayout.jsx'
+import RoleToggle from '../components/RoleToggle.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import registerHero from '../assets/register-hero.jpg'
 
@@ -13,8 +14,12 @@ const PASSWORD_RULES = [
 ]
 
 export default function Register() {
-  const { register, loading, error } = useAuth()
+  const { register, loading, error, clearError } = useAuth()
   const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const isAgency = params.get('role') === 'agency'
+  const [agency_name, setAgencyName] = useState('')
+  const [city, setCity] = useState('')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone_number, setPhoneNumber] = useState('')
@@ -30,28 +35,52 @@ export default function Register() {
       setPasswordFocused(true)
       return
     }
-    const res = await register({ name, email, phone_number, password })
+    if (isAgency) {
+      const res = await register({ role: 'organizer', agency_name, contact_name: name, city, phone: phone_number, email, password })
+      if (res.ok) navigate('/organizer/new')
+      return
+    }
+    const res = await register({ role: 'traveler', name, email, phone_number, password })
     if (res.ok) navigate('/accessibility-profile')
+  }
+
+  function switchRole(next) {
+    clearError()
+    setParams(next === 'organizer' ? { role: 'agency' } : {}, { replace: true })
   }
 
   return (
     <PageShell overlap>
       <AuthLayout heroSide="left" heroImage={registerHero}>
         <form onSubmit={handleSubmit}>
+          <RoleToggle value={isAgency ? 'organizer' : 'traveler'} onChange={switchRole} />
+
           <h1>Create your account</h1>
           <p className="sub">First, tell us how to keep your travel plans connected to you.</p>
 
+          {isAgency && (
+            <div className="field">
+              <label>Agency name</label>
+              <input type="text" required value={agency_name} onChange={(e) => setAgencyName(e.target.value)} placeholder="Atlas Horizons" />
+            </div>
+          )}
           <div className="field">
-            <label>Username</label>
-            <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder="janedoe1997" />
+            <label>{isAgency ? 'Your name' : 'Username'}</label>
+            <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder={isAgency ? 'Manal Bennani' : 'janedoe1997'} />
           </div>
+          {isAgency && (
+            <div className="field">
+              <label>City</label>
+              <input type="text" required value={city} onChange={(e) => setCity(e.target.value)} placeholder="Marrakech" />
+            </div>
+          )}
           <div className="field">
-            <label>Email</label>
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@email.com" />
+            <label>{isAgency ? 'Work email' : 'Email'}</label>
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={isAgency ? 'you@agency.ma' : 'you@email.com'} />
           </div>
           <div className="field">
             <label>Phone number</label>
-            <input type="tel" value={phone_number} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="+212 6 12 34 56 78" />
+            <input type="tel" required={isAgency} value={phone_number} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="+212 6 12 34 56 78" />
           </div>
           <div className="field">
             <label>Password</label>

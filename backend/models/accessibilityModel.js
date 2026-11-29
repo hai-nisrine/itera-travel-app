@@ -1,5 +1,6 @@
 import pool from '../config/db.js';
 
+// db defaults to the pool; pass a client to run it inside a transaction
 export async function saveAccessibilityProfile({
     user_id,
     wheelchair_mobility_accessible,
@@ -10,8 +11,8 @@ export async function saveAccessibilityProfile({
     service_animal_support,
     medical_equipment_storage,
     additional_info
-}) {
-    const result = await pool.query(
+}, db = pool) {
+    const result = await db.query(
         `INSERT INTO accessibility_profiles (
             user_id,
             wheelchair_mobility_accessible,
