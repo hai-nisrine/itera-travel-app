@@ -1,16 +1,25 @@
+// Short label on the chip, full prompt goes into the box when clicked
 export const SUGGESTIONS = [
-  '4-day wheelchair-accessible trip from Casablanca to Marrakech in March, around 3,500 MAD',
-  'Weekend in Essaouira for deaf travelers with a sign language guide',
-  'Sensory-friendly 3-day trip to Chefchaouen, small group, quiet riads',
-  'Desert trip to Merzouga with medical equipment storage and a trained assistant',
+  {
+    label: '3-day desert trip leaving Fès',
+    prompt: '3-day desert trip to Merzouga leaving Fès, small group, ',
+  },
+  {
+    label: 'Wheelchair-friendly weekend in Essaouira',
+    prompt: 'Wheelchair-friendly weekend in Essaouira, step-free riad and beach access, ',
+  },
+  {
+    label: 'Sign-language medina tour',
+    prompt: 'Medina tour with a sign-language guide for deaf travelers, ',
+  },
 ]
 
 export default function SuggestionChips({ onPick }) {
   return (
     <div className="chips" role="group" aria-label="Prompt ideas">
-      {SUGGESTIONS.map((text) => (
-        <button key={text} type="button" className="chip" onClick={() => onPick(text)}>
-          {text}
+      {SUGGESTIONS.map((s) => (
+        <button key={s.label} type="button" className="chip" onClick={() => onPick(s.prompt)}>
+          {s.label}
         </button>
       ))}
     </div>

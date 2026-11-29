@@ -1,21 +1,41 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import logo from '../assets/itera-logo.png'
+import { DashboardIcon, PenIcon, SearchIcon, FileIcon, PanelIcon, LogoutIcon } from './Icons.jsx'
 
-// Links for pages that don't exist yet: visible, but clearly not clickable
-function SoonItem({ children }) {
+const initials = (name = '') =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join('')
+
+// Pages that don't exist yet look like the others but aren't links
+function NavItem({ to, icon: Icon, children }) {
   return (
     <li>
-      <span className="side-link is-soon" aria-disabled="true">
-        {children} <span className="soon-badge">Soon</span>
-      </span>
+      {to ? (
+        <NavLink to={to} className="side-link" title={children}>
+          <Icon />
+          <span className="side-text">{children}</span>
+        </NavLink>
+      ) : (
+        <span className="side-link" aria-disabled="true" title={children}>
+          <Icon />
+          <span className="side-text">{children}</span>
+        </span>
+      )}
     </li>
   )
 }
 
-export default function OrganizerSidebar({ drafts }) {
+export default function OrganizerSidebar({ drafts, open, onToggle }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+
+  // TODO: real agency name from GET /api/organizer/me once organizer_profiles (003) is merged
+  const agencyName = user?.agencyName || user?.name || 'Your agency'
 
   function handleLogout() {
     logout()
@@ -23,52 +43,75 @@ export default function OrganizerSidebar({ drafts }) {
   }
 
   return (
-    <aside className="org-sidebar">
-      <div className="org-brand">
-        <img src={logo} alt="" className="org-logo" />
-        <div>
-          <span className="wordmark">itera</span>
-          {/* TODO: show agency name once organizer_profiles (003) is merged */}
-          <p className="org-agency">{user?.name}</p>
+    <aside id="org-sidebar" className={'org-sidebar' + (open ? '' : ' collapsed')}>
+      <div className="org-top">
+        <div className="org-brand">
+          <img src={logo} alt="" className="org-logo" />
+          <span className="org-wordmark side-text">Itera</span>
         </div>
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-controls="org-sidebar"
+          aria-label={open ? 'Collapse sidebar' : 'Expand sidebar'}
+          title={open ? 'Collapse sidebar' : 'Expand sidebar'}
+        >
+          <PanelIcon />
+        </button>
       </div>
 
-      <nav aria-label="Organizer">
+      <div className="agency-card" title={agencyName}>
+        <span className="agency-badge" aria-hidden="true">{agencyName[0]?.toUpperCase()}</span>
+        <span className="agency-name side-text">{agencyName}</span>
+      </div>
+
+      <nav aria-label="Organizer" className="org-nav">
         <ul className="side-list">
-          <SoonItem>Dashboard</SoonItem>
+          <NavItem icon={DashboardIcon}>Dashboard</NavItem>
         </ul>
 
         <hr className="side-sep" />
 
         <ul className="side-list">
-          <li>
-            <NavLink to="/organizer/new" className="side-link">
-              New draft
-            </NavLink>
-          </li>
-          <SoonItem>Search</SoonItem>
-          <SoonItem>My drafts</SoonItem>
+          <NavItem to="/organizer/new" icon={PenIcon}>New draft</NavItem>
+          <NavItem icon={SearchIcon}>Search</NavItem>
+          <NavItem icon={FileIcon}>My drafts</NavItem>
         </ul>
 
         <hr className="side-sep" />
 
-        <h2 className="side-heading" id="chats-heading">Chats</h2>
-        {drafts.length ? (
-          <ul className="side-list chats" aria-labelledby="chats-heading">
-            {drafts.map((d) => (
-              <li key={d.id} className="chat-item" title={d.prompt}>
-                {d.title}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="side-empty">No drafts yet.</p>
-        )}
+        <div className="side-text chats-block">
+          <h2 className="side-heading" id="chats-heading">Chats</h2>
+          {drafts.length ? (
+            <ul className="side-list" aria-labelledby="chats-heading">
+              {drafts.map((d) => (
+                <li key={d.id} className="chat-item" title={d.prompt}>
+                  {d.title}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="side-empty">No drafts yet.</p>
+          )}
+        </div>
       </nav>
 
-      <button type="button" className="btn-ghost side-logout" onClick={handleLogout}>
-        Log out
-      </button>
+      <div className="org-user">
+        <span className="avatar" aria-hidden="true">{initials(user?.name)}</span>
+        <div className="org-user-text side-text">
+          <span className="org-user-name">{user?.name}</span>
+          <button type="button" className="text-btn" onClick={handleLogout}>
+            Log out
+          </button>
+        </div>
+        {!open && (
+          <button type="button" className="icon-btn" onClick={handleLogout} aria-label="Log out" title="Log out">
+            <LogoutIcon />
+          </button>
+        )}
+      </div>
     </aside>
   )
 }
