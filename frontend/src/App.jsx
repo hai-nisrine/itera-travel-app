@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
+﻿import { Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth, homeFor } from './context/AuthContext.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import Login from './pages/Login.jsx'
@@ -6,19 +6,7 @@ import Register from './pages/Register.jsx'
 import AccessibilityProfile from './pages/AccessibilityProfile.jsx'
 import NewDraft from './pages/organizer/NewDraft.jsx'
 import Home from './pages/Home.jsx'
-
-// Temporary view for the trip-details route until that page is implemented.
-  function Placeholder({ title }) {
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
-  return (
-    <main style={{ padding: '2rem' }}>
-      <h1>{title}</h1>
-      <p>Logged in as {user.email} ({user.role})</p>
-      <button onClick={() => { logout(); navigate('/login') }}>Log out</button>
-    </main>
-  )
-}
+import TripDetails from './pages/TripDetails.jsx'
 
 function RootRedirect() {
   const { user, checking } = useAuth()
@@ -45,14 +33,14 @@ function AppRoutes() {
       />
       <Route
         path="/trips/:id"
-        element={<ProtectedRoute role="traveler"><Placeholder title="Trip details" /></ProtectedRoute>}
+        element={<ProtectedRoute role="traveler"><TripDetails /></ProtectedRoute>}
       />
 
       {/* Organizer */}
-     <Route
-       path="/organizer/new"
-       element={<ProtectedRoute role="organizer"><NewDraft /></ProtectedRoute>}
-     />
+      <Route
+        path="/organizer/new"
+        element={<ProtectedRoute role="organizer"><NewDraft /></ProtectedRoute>}
+      />
 
       <Route path="/dashboard" element={<Navigate to="/home" replace />} />
       <Route path="*" element={<RootRedirect />} />
