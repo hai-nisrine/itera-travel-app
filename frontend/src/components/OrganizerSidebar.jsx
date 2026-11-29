@@ -34,8 +34,8 @@ export default function OrganizerSidebar({ drafts, open, onToggle }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
 
-  // TODO: real agency name from GET /api/organizer/me once organizer_profiles (003) is merged
-  const agencyName = user?.agencyName || user?.name || 'Your agency'
+  // the organizer profile comes back with login and /api/auth/me (see loadProfile in authController)
+  const agencyName = user?.profile?.agency_name || user?.name || 'Your agency'
 
   function handleLogout() {
     logout()
