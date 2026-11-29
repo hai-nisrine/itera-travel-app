@@ -64,5 +64,127 @@ test('first login returns three published wheelchair-accessible trips with reaso
     for (const trip of trips) {
         assert.equal(typeof trip.reason, 'string');
         assert.ok(trip.reason.trim().length > 0, 'Each card needs a reason');
+        assert.ok(
+    ['Casablanca', 'Rabat', 'Marrakech', 'Fes', 'Tangier']
+        .includes(trip.departure_city),
+    'Trips must depart from Morocco'
+);
     }
+});
+
+test('matches respect the traveler budget and destination', async (t) => {
+    const { rows: [traveler] } = await pool.query(`
+        INSERT INTO users (name, email, password_hash, role)
+        VALUES ($1, $2, $3, 'traveler')
+        RETURNING id
+    `, ['Filter Test', `filter-${randomUUID()}@itera.test`, 'test-only']);
+
+    t.after(() => pool.query('DELETE FROM users WHERE id = $1', [traveler.id]));
+
+    await pool.query(`
+        INSERT INTO accessibility_profiles (
+            user_id, wheelchair_mobility_accessible
+        )
+        VALUES ($1, TRUE)
+    `, [traveler.id]);
+
+    await pool.query(`
+        INSERT INTO user_preferences (
+            user_id, budget_mad, destination
+        )
+        VALUES ($1, $2, $3)
+    `, [traveler.id, 2500, 'Essaouira']);
+
+    const app = express();
+    app.use('/api/matches', matchesRoutes);
+
+    const server = app.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+
+    t.after(() => new Promise(resolve => server.close(resolve)));
+
+    const token = jwt.sign(
+        { userId: traveler.id, role: 'traveler' },
+        process.env.JWT_SECRET
+    );
+
+    const response = await fetch(
+        `http://127.0.0.1:${server.address().port}/api/matches`,
+        { headers: { Authorization: `Bearer ${token}` } }
+    );
+
+    assert.equal(response.status, 200);
+
+    const trips = await response.json();
+
+    assert.ok(trips.length > 0);
+    assert.ok(trips.length <= 3);
+
+    for (const trip of trips) {
+        assert.ok(trip.price_mad <= 2500);
+        assert.equal(trip.destination, 'Essaouira');
+    }
+});
+
+test('matches respect travel dates and rank preferred activities', async (t) => {
+    const { rows: [traveler] } = await pool.query(`
+        INSERT INTO users (name, email, password_hash, role)
+        VALUES ($1, $2, $3, 'traveler')
+        RETURNING id
+    `, ['Ranking Test', `ranking-${randomUUID()}@itera.test`, 'test-only']);
+
+    t.after(() => pool.query(
+        'DELETE FROM users WHERE id = $1', [traveler.id]
+    ));
+
+    await pool.query(`
+        INSERT INTO accessibility_profiles (user_id)
+        VALUES ($1)
+    `, [traveler.id]);
+
+    await pool.query(`
+        INSERT INTO user_preferences (user_id, start_date, end_date)
+        VALUES ($1, '2026-12-01', '2026-12-31')
+    `, [traveler.id]);
+
+    await pool.query(`
+        INSERT INTO user_activities (user_id, activity_id)
+        SELECT $1, id FROM activities
+        WHERE name IN ('beach', 'culture')
+    `, [traveler.id]);
+
+    const app = express();
+    app.use('/api/matches', matchesRoutes);
+
+    const server = app.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+
+    t.after(() => new Promise(resolve => server.close(resolve)));
+
+    const token = jwt.sign(
+        { userId: traveler.id, role: 'traveler' },
+        process.env.JWT_SECRET
+    );
+
+    const response = await fetch(
+        `http://127.0.0.1:${server.address().port}/api/matches`,
+        { headers: { Authorization: `Bearer ${token}` } }
+    );
+
+    assert.equal(response.status, 200);
+
+    const trips = await response.json();
+
+    assert.ok(trips.length > 0 && trips.length <= 3);
+
+    for (const trip of trips) {
+        assert.ok(trip.start_date >= '2026-12-01');
+        assert.ok(trip.end_date <= '2026-12-31');
+        assert.ok([0, 50, 100].includes(trip.match_percentage));
+    }
+
+    const scores = trips.map(trip => trip.match_percentage);
+
+    assert.equal(scores[0], 100);
+    assert.deepEqual(scores, [...scores].sort((a, b) => b - a));
 });

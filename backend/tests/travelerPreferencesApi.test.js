@@ -63,3 +63,58 @@ test('a first-time traveler receives empty preferences', async () => {
         activity_ids: []
     });
 });
+
+test('a traveler can save and retrieve preferences', async () => {
+    const token = jwt.sign(
+        { userId: travelerId, role: 'traveler' },
+        process.env.JWT_SECRET
+    );
+
+    const { rows } = await pool.query(
+        'SELECT id FROM activities ORDER BY id LIMIT 2'
+    );
+
+    const preferences = {
+        budget_mad: 3000,
+        destination: 'Essaouira',
+        start_date: '2026-12-01',
+        end_date: '2026-12-31',
+        activity_ids: rows.map(row => row.id)
+    };
+
+    const headers = {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+    };
+
+    const saved = await fetch(url, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify(preferences)
+    });
+
+    assert.equal(saved.status, 200);
+
+    const retrieved = await fetch(url, { headers });
+
+    assert.equal(retrieved.status, 200);
+    assert.deepEqual(await retrieved.json(), preferences);
+});
+
+test('a negative budget is rejected', async () => {
+    const token = jwt.sign(
+        { userId: travelerId, role: 'traveler' },
+        process.env.JWT_SECRET
+    );
+
+    const response = await fetch(url, {
+        method: 'PUT',
+        headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ budget_mad: -500 })
+    });
+
+    assert.equal(response.status, 400);
+});
