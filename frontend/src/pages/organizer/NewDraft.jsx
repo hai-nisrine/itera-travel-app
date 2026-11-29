@@ -74,8 +74,8 @@ export default function NewDraft() {
     <OrganizerLayout drafts={drafts}>
       <section className="draft-thread" aria-labelledby="draft-heading">
         <div className="draft-intro">
-          <span className="itera-avatar" aria-hidden="true">
-            <SparkleIcon size={16} />
+            <span className="itera-avatar" aria-hidden="true">
+                <SparkleIcon size={24} />
           </span>
           <div className="draft-intro-body">
             <h1 id="draft-heading">Hi {firstName}, what trip are we drafting?</h1>

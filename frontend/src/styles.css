@@ -712,9 +712,7 @@ span.side-link { cursor: default; }
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--orange), var(--purple));
-  color: #fff;
+  color: var(--purple);
 }
 
 .draft-intro-body {
