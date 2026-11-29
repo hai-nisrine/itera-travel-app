@@ -97,3 +97,10 @@ test('an organizer saving an empty prompt gets 400', async () => {
     assert.equal(res.status, 400);
     assert.ok((await res.json()).error);
 });
+
+test('travelers cannot read an organizer profile (403)', async () => {
+    const res = await fetch(`${base}/me`, {
+        headers: { Authorization: `Bearer ${tokenFor('traveler')}` }
+    });
+    assert.equal(res.status, 403);
+});
