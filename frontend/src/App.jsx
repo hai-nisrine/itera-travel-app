@@ -42,6 +42,7 @@ function AppRoutes() {
         element={<ProtectedRoute role="organizer"><NewDraft /></ProtectedRoute>}
       />
 
+            {/* temporary: shows the profile page until the real traveler dashboard is built */}
       <Route path="/dashboard" element={<Navigate to="/home" replace />} />
       <Route path="*" element={<RootRedirect />} />
     </Routes>
