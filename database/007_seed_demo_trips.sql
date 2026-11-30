@@ -14,7 +14,7 @@ WITH demo(email, title, description, departure_city, destination,
     ('sahara@itera.test', 'Ifrane Nature Retreat', '2-day trip to Ifrane.', 'Fes', 'Ifrane', DATE '2026-12-05', 2, 1100),
     ('coast@itera.test', 'Essaouira January Beach Break', '3-day trip to Essaouira.', 'Casablanca', 'Essaouira', DATE '2027-01-10', 3, 2300),
     ('atlas@itera.test', 'Agadir Extended Beach Stay', '8-day trip to Agadir.', 'Marrakech', 'Agadir', DATE '2026-12-09', 8, 3200),
-    ('sahara@itera.test', 'Malaga Coastal Holiday', '3-day trip to Malaga.', 'Seville', 'Malaga', DATE '2026-12-12', 3, 2800),
+    ('sahara@itera.test', 'Saidia Coastal Holiday', '3-day trip to Saidia.', 'Oujda', 'Saidia', DATE '2026-12-12', 3, 2800),
     ('coast@itera.test', 'Tangier History on a Budget', '2-day trip to Tangier.', 'Rabat', 'Tangier', DATE '2026-12-16', 2, 1500)
 )
 INSERT INTO trips (
