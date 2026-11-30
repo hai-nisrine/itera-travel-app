@@ -1,6 +1,17 @@
-﻿export default function SearchBar({ preferences, onChange, destinations }) {
-  const maxBudget = Math.max(15000, preferences.budget_mad ?? 0)
-  const budgetValue = preferences.budget_mad ?? maxBudget
+﻿import Slider from '@mui/material/Slider'
+
+const MAX_BUDGET = 15000
+const marks = [
+  { value: 0, label: '0' },
+  { value: 5000, label: '5k' },
+  { value: 10000, label: '10k' },
+  { value: 15000, label: '15k' },
+]
+const formatMad = value => `${value.toLocaleString()} MAD`
+
+export default function SearchBar({ preferences, onChange, destinations }) {
+  const budgetValue = preferences.budget_mad ?? MAX_BUDGET
+
   return (
     <div className="traveler-search">
       <div className="search-field">
@@ -37,21 +48,30 @@
       </div>
 
       <div className="search-field">
-        <label htmlFor="budget">
-          Budget: {preferences.budget_mad === null
-            ? 'Any budget'
-            : `${preferences.budget_mad.toLocaleString()} MAD`}
+        <label id="budget-label">
+          Budget: {preferences.budget_mad === null ? 'Any budget' : formatMad(preferences.budget_mad)}
         </label>
 
-        <input
-          id="budget"
-          type="range"
-          min="0"
-          max={maxBudget}
-          step="50"
+        <Slider
+          aria-labelledby="budget-label"
+          getAriaValueText={formatMad}
+          valueLabelDisplay="off"
+          min={0}
+          max={MAX_BUDGET}
+          step={50}
+          shiftStep={500}
+          marks={marks}
           value={budgetValue}
-          style={{ '--fill': `${(budgetValue / maxBudget) * 100}%` }}
-          onChange={e => onChange('budget_mad', Number(e.target.value))}
+          onChange={(_, value) => onChange('budget_mad', value)}
+          sx={{
+            color: '#f76b15',
+            height: 6,
+            width: 'calc(100% - 20px)',
+            mx: '10px',
+            '& .MuiSlider-rail': { backgroundColor: '#fde3d2', opacity: 1 },
+            '& .MuiSlider-thumb': { backgroundColor: '#fff', border: '3px solid currentColor', width: 20, height: 20 },
+            '& .MuiSlider-markLabel': { fontSize: 12, color: '#6e6b78' },
+          }}
         />
 
         <button type="button" onClick={() => onChange('budget_mad', null)}>
