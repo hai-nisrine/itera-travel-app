@@ -1,4 +1,5 @@
 ﻿import Slider from '@mui/material/Slider'
+import DateRangePicker from './DateRangePicker.jsx'
 
 const MAX_BUDGET = 15000
 const marks = [
@@ -16,21 +17,11 @@ export default function SearchBar({ preferences, onChange, destinations }) {
     <div className="traveler-search">
       <div className="search-field">
         <label>Travel dates</label>
-        <div className="search-dates">
-          <input
-            type="date"
-            aria-label="Earliest departure"
-            value={preferences.start_date || ''}
-            onChange={e => onChange('start_date', e.target.value || null)}
-          />
-          <input
-            type="date"
-            aria-label="Latest return"
-            min={preferences.start_date || undefined}
-            value={preferences.end_date || ''}
-            onChange={e => onChange('end_date', e.target.value || null)}
-          />
-        </div>
+        <DateRangePicker
+          start={preferences.start_date}
+          end={preferences.end_date}
+          onChange={onChange}
+        />
       </div>
 
       <div className="search-field">

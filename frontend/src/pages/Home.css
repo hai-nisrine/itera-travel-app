@@ -63,8 +63,9 @@
   font-weight: 700;
 }
 
+/* ">" so this only hits "Clear budget", not the Mantine date field (which is also a button) */
 .traveler-account button,
-.search-field button {
+.search-field > button {
   border: 1px solid var(--border);
   background: white;
   color: var(--text);
@@ -130,14 +131,28 @@
 
 /* the budget slider is MUI's <Slider>, styled with sx in SearchBar.jsx */
 
-.search-dates {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
+/* Travel dates: Mantine DatePickerInput (one calendar, pick start then end) */
+
+.date-input {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+  height: 40px;
 }
 
-.search-dates input {
-  flex: 1 1 120px;
+.date-input:focus,
+.date-input[data-expanded] {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px #fde3d2;
+}
+
+.date-input[data-placeholder] {
+  color: var(--muted);
+}
+
+.date-icon {
+  color: var(--orange);
 }
 
 /* Main layout */
