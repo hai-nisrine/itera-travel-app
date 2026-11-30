@@ -181,13 +181,22 @@
 .activity-options label {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-bottom: 16px;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
   font-size: 14px;
+  font-weight: 500;
   text-transform: capitalize;
+  cursor: pointer;
 }
 
+/* the global input style (width: 100%, padding) was stretching the checkboxes */
 .activity-options input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
   accent-color: var(--purple);
 }
 
