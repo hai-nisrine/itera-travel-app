@@ -1,4 +1,6 @@
 ﻿export default function SearchBar({ preferences, onChange, destinations }) {
+  const maxBudget = Math.max(15000, preferences.budget_mad ?? 0)
+  const budgetValue = preferences.budget_mad ?? maxBudget
   return (
     <div className="traveler-search">
       <div className="search-field">
@@ -45,9 +47,10 @@
           id="budget"
           type="range"
           min="0"
-          max={Math.max(15000, preferences.budget_mad ?? 0)}
+          max={maxBudget}
           step="50"
-          value={preferences.budget_mad ?? 15000}
+          value={budgetValue}
+          style={{ '--fill': `${(budgetValue / maxBudget) * 100}%` }}
           onChange={e => onChange('budget_mad', Number(e.target.value))}
         />
 
