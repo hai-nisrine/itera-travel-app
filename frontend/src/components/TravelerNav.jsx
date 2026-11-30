@@ -1,4 +1,4 @@
-﻿import { Link } from 'react-router-dom'
+﻿import { Link, NavLink } from 'react-router-dom'
 import logo from '../assets/itera-logo.png'
 
 export default function TravelerNav({ user, logout }) {
@@ -9,8 +9,8 @@ export default function TravelerNav({ user, logout }) {
       </Link>
 
       <div className="traveler-nav-links">
-        <Link to="/home" className="active">Find trips</Link>
-        <Link to="/accessibility-profile">Accessibility profile</Link>
+        <NavLink to="/home">Find trips</NavLink>
+        <NavLink to="/dashboard">Dashboard</NavLink>
       </div>
 
       <div className="traveler-account">

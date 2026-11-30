@@ -5,6 +5,11 @@
   --muted: #6e6b78;
   --border: #e5e1da;
 
+  /* one page edge for everything: 5% on small screens, centered 1300px column on big ones */
+  --page-max: 1300px;
+  --gutter: max(5vw, calc((100% - var(--page-max)) / 2));
+  --card-pad: 22px;
+
   min-height: 100vh;
   background: #faf8f3;
   color: var(--text);
@@ -21,15 +26,16 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 15px 5%;
+  padding: 14px var(--gutter);
   background: #fff;
   border-bottom: 1px solid var(--border);
 }
 
+/* sized by height so the logo starts exactly at the page edge */
 .traveler-brand img {
-  width: 100px;
-  max-height: 45px;
-  object-fit: contain;
+  display: block;
+  width: auto;
+  height: 45px;
 }
 
 .traveler-nav-links,
@@ -63,8 +69,9 @@
   font-weight: 700;
 }
 
+/* ">" so this only hits "Clear budget", not the Mantine date field (which is also a button) */
 .traveler-account button,
-.search-field button {
+.search-field > button {
   border: 1px solid var(--border);
   background: white;
   color: var(--text);
@@ -73,31 +80,38 @@
   cursor: pointer;
 }
 
+.search-field > button {
+  align-self: flex-start;
+}
+
 /* Hero and search bar */
 
 .traveler-hero {
+  display: flow-root; /* stops the search card's negative margin from leaking out */
   position: relative;
   background: linear-gradient(110deg, #d9632b, #703b9a);
-  padding: 48px 5% 65px;
+  padding: 44px var(--gutter) 0;
   color: white;
 }
 
 .traveler-hero h1 {
-  margin: 0 0 26px;
+  margin: 0 0 24px;
   font-size: clamp(28px, 4vw, 42px);
 }
 
 .traveler-search {
+  position: relative;
+  margin-bottom: -64px; /* lets the card hang out of the hero */
   display: grid;
   grid-template-columns: 1.5fr 1fr 1fr;
-  gap: 22px;
+  gap: 24px;
+  align-items: start;
   background: white;
   color: var(--text);
-  padding: 20px;
+  padding: var(--card-pad);
   border: 2px solid var(--orange);
   border-radius: 22px;
   box-shadow: 0 10px 24px #00000014;
-  margin-bottom: -95px;
 }
 
 .search-field {
@@ -109,61 +123,69 @@
 
 .search-field label {
   font-size: 13px;
+  font-weight: 500;
   color: var(--muted);
 }
 
-.search-field input,
 .search-field select {
   width: 100%;
   min-width: 0;
+  height: 40px;
+  border: 1px solid var(--border);
+  padding: 0 10px;
+  border-radius: 8px;
+  background: white;
   font: inherit;
   color: var(--text);
 }
 
-.search-field input[type="date"],
-.search-field select {
+/* the budget slider is MUI's <Slider>, styled with sx in SearchBar.jsx */
+
+/* Travel dates: Mantine DatePickerInput (one calendar, pick start then end) */
+
+.date-input {
   border: 1px solid var(--border);
-  padding: 8px;
   border-radius: 8px;
-  background: white;
+  color: var(--text);
+  font: inherit;
+  height: 40px;
 }
 
-.search-field input[type="range"] {
-  accent-color: var(--orange);
+.date-input:focus,
+.date-input[data-expanded] {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px #fde3d2;
 }
 
-.search-dates {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
+.date-input[data-placeholder] {
+  color: var(--muted);
 }
 
-.search-dates input {
-  flex: 1 1 120px;
+.date-icon {
+  color: var(--orange);
 }
 
 /* Main layout */
 
 .traveler-layout {
   display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  gap: 26px;
-  padding: 75px 5% 40px;
-  max-width: 1500px;
-  margin: auto;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 28px;
+  padding: 100px var(--gutter) 48px; /* 64px of hanging search card + 36px gap */
 }
 
 .preference-sidebar {
   align-self: start;
   background: white;
-  padding: 22px;
+  padding: var(--card-pad);
   border: 1px solid var(--border);
   border-radius: 22px;
 }
 
 .preference-sidebar h2 {
-  font-size: 19px;
-  margin: 0 0 20px;
+  font-size: 18px;
+  line-height: 1.3;
+  margin: 0 0 18px;
 }
 
 .activity-options {
@@ -174,6 +196,7 @@
 }
 
 .activity-options legend {
+  padding: 0;
   font-weight: 600;
   margin-bottom: 12px;
 }
@@ -181,47 +204,27 @@
 .activity-options label {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-bottom: 16px;
-  font-size: 14px;
-  text-transform: capitalize;
-}
-
-.activity-options input {
-  accent-color: var(--purple);
-}
-
-.traveler-profile {
-  border-top: 1px solid var(--border);
-  margin-top: 20px;
-  padding-top: 15px;
-}
-
-.traveler-profile h3 {
-  text-transform: uppercase;
-  color: var(--muted);
-  font-size: 12px;
-  letter-spacing: 1px;
-}
-
-.profile-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  justify-content: flex-start;
+  gap: 10px;
   margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: capitalize;
+  cursor: pointer;
 }
 
-.profile-chips span {
-  background: var(--purple);
-  color: white;
-  border-radius: 20px;
-  padding: 5px 9px;
-  font-size: 11px;
+.activity-options label:last-child {
+  margin-bottom: 0;
 }
 
-.traveler-profile a {
-  color: #ad4218;
-  font-size: 13px;
+/* the global input style (width: 100%, padding) was stretching the checkboxes */
+.activity-options input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--purple);
 }
 
 /* Results */
@@ -229,19 +232,20 @@
 .traveler-results h2 {
   margin: 0;
   font-size: 26px;
+  line-height: 1.2;
 }
 
 .results-subtitle {
   color: var(--muted);
   font-size: 14px;
-  margin-bottom: 24px;
+  margin: 8px 0 22px;
 }
 
 .traveler-trip-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
-  gap: 18px;
+  gap: 20px;
 }
 
 .traveler-trip-card {
@@ -276,18 +280,27 @@
   background: linear-gradient(135deg, #c7d9c0, #e5c9aa);
   display: grid;
   place-items: center;
-  font-size: 25px;
-  font-weight: 700;
+  overflow: hidden;
 }
 
 .trip-cover img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
+.trip-cover-city {
+  position: relative;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+
 .match-badge {
   position: absolute;
+  z-index: 1;
   top: 12px;
   left: 12px;
   background: var(--purple);
@@ -305,7 +318,7 @@
 }
 
 .trip-content h3 {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   font-size: 19px;
 }
 
@@ -314,14 +327,15 @@
 .trip-agency {
   color: var(--muted);
   font-size: 13px;
-  margin: 4px 0;
+  margin: 3px 0;
 }
 
 .trip-reason {
   color: #5c287f;
   background: #f3e9fa;
   border-radius: 10px;
-  padding: 10px;
+  padding: 10px 12px;
+  margin: 14px 0;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -357,8 +371,24 @@
 .traveler-error {
   padding: 20px;
   background: white;
+  border: 1px solid var(--border);
   border-radius: 15px;
-  margin: 20px;
+  margin: 20px 0 0;
+}
+
+/* loading and error sit outside the layout: same page edge, and clear of the hanging search card */
+.traveler-home > .traveler-message,
+.traveler-home > .traveler-error {
+  margin: 100px var(--gutter) 0;
+}
+
+.traveler-empty h3 {
+  margin: 0 0 6px;
+}
+
+.traveler-empty p {
+  margin: 0;
+  color: var(--muted);
 }
 
 .traveler-error {
@@ -390,7 +420,7 @@
   }
 
   .traveler-hero {
-    padding-bottom: 25px;
+    padding-bottom: 24px;
   }
 
   .traveler-search {
@@ -398,6 +428,11 @@
   }
 
   .traveler-layout {
-    padding-top: 25px;
+    padding-top: 24px;
+  }
+
+  .traveler-home > .traveler-message,
+  .traveler-home > .traveler-error {
+    margin-top: 24px;
   }
 }

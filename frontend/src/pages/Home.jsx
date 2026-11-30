@@ -174,7 +174,6 @@ export default function Home() {
           <PreferenceSidebar
             activities={activities}
             selectedIds={preferences.activity_ids}
-            profile={user?.profile}
             onChange={ids => updatePreference('activity_ids', ids)}
           />
 

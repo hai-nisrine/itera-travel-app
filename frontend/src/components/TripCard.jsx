@@ -6,7 +6,7 @@ export default function TripCard({ trip, rank }) {
       <div className="trip-cover">
         {trip.image_url
           ? <img src={trip.image_url} alt={trip.destination} />
-          : <span>{trip.destination}</span>
+          : <span className="trip-cover-city">{trip.destination}</span>
         }
 
         <span className="match-badge">
