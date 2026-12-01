@@ -89,10 +89,10 @@ h1, h2, legend {
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr;
-  height: calc(100% - 48px);
+  min-height: calc(100% - 48px); /* fills the screen, grows when the form is longer */
   margin: 24px;
   border-radius: 28px;
-  overflow: hidden;
+  overflow: clip; /* like hidden, but still lets the photo stay sticky */
   box-shadow: var(--shadow);
   background: var(--panel);
 }
@@ -114,6 +114,17 @@ h1, h2, legend {
   position: relative;
   height: 100%;
   overflow: hidden;
+}
+
+/* desktop: the photo is always one screen tall, whichever form is next to it.
+   on a longer form (agency signup) it stays in place while the page scrolls */
+@media (min-width: 821px) {
+  .hero-art {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    height: calc(100vh - 96px); /* screen minus navbar and card margins */
+  }
 }
 
 .hero-photo {
@@ -506,13 +517,8 @@ textarea {
   outline-offset: 2px;
 }
 
-/* the agency form is longer: let the form side scroll instead of cutting off the button */
-.auth-form-wrap {
-  min-height: 0;
-  overflow-y: auto;
-  justify-content: flex-start;
-}
-
+/* a longer form (agency signup) makes the whole card taller and the page scrolls,
+   instead of a second scrollbar inside the form column */
 .auth-form-wrap > form {
   margin: auto 0;
 }
