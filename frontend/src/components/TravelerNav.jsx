@@ -1,7 +1,11 @@
-﻿import { Link, NavLink } from 'react-router-dom'
+﻿import { Link, NavLink, useLocation } from 'react-router-dom'
 import logo from '../assets/itera-logo.png'
 
 export default function TravelerNav({ user, logout }) {
+  const { pathname } = useLocation()
+  // a trip's details page still belongs to "Find trips"
+  const onFindTrips = pathname === '/home' || pathname.startsWith('/trips/')
+
   return (
     <nav className="traveler-nav">
       <Link to="/home" className="traveler-brand">
@@ -9,7 +13,13 @@ export default function TravelerNav({ user, logout }) {
       </Link>
 
       <div className="traveler-nav-links">
-        <NavLink to="/home">Find trips</NavLink>
+        <Link
+          to="/home"
+          className={onFindTrips ? 'active' : undefined}
+          aria-current={onFindTrips ? 'page' : undefined}
+        >
+          Find trips
+        </Link>
         <NavLink to="/dashboard">Dashboard</NavLink>
       </div>
 

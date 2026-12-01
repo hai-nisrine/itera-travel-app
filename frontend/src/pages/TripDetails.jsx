@@ -23,34 +23,18 @@ function formatRange(start, end) {
   return `${a.getDate()}–${b.getDate()} ${month(b)} ${b.getFullYear()}`
 }
 
-function dayCount(start, end) {
+// "1 day", "3 days, 2 nights"
+function formatDuration(start, end) {
   const days = Math.round((toDate(end) - toDate(start)) / 86400000) + 1
-  return `${days} ${days === 1 ? 'day' : 'days'}`
-}
-
-function PinIcon() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-      <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
-      <circle cx="12" cy="9.5" r="2.5" />
-    </svg>
-  )
-}
-
-function CalendarIcon() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-      <rect x="3" y="5" width="18" height="16" rx="2" />
-      <path d="M16 3v4M8 3v4M3 10h18" />
-    </svg>
-  )
+  if (days === 1) return '1 day'
+  const nights = days - 1
+  return `${days} days, ${nights} ${nights === 1 ? 'night' : 'nights'}`
 }
 
 function CheckIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M8 12.5l2.7 2.7L16 10" />
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
     </svg>
   )
 }
@@ -120,7 +104,7 @@ export default function TripDetails() {
             <div className="trip-main">
               <div className="trip-photo">
                 {trip.image_url
-                  ? <img src={trip.image_url} alt={`${trip.destination}`} />
+                  ? <img src={trip.image_url} alt={trip.destination} />
                   : <span className="trip-photo-city">{trip.destination}</span>
                 }
 
@@ -131,26 +115,14 @@ export default function TripDetails() {
                 </span>
               </div>
 
-              <h1>{trip.title}</h1>
+              <h1 className="trip-title">{trip.title}</h1>
 
-              <ul className="trip-meta">
-                <li>
-                  <PinIcon />
-                  Departs {trip.departure_city} · {trip.destination}
-                </li>
-                <li>
-                  <CalendarIcon />
-                  {formatRange(trip.start_date, trip.end_date)} · {dayCount(trip.start_date, trip.end_date)}
-                </li>
-                <li>Group of up to {trip.total_spots}</li>
-              </ul>
-
-              <section aria-labelledby="about-heading">
+              <section className="trip-section" aria-labelledby="about-heading">
                 <h2 id="about-heading">About this trip</h2>
-                <p className="trip-about">{trip.description}</p>
+                <p className="trip-text">{trip.description}</p>
               </section>
 
-              <section aria-labelledby="needs-heading">
+              <section className="trip-section" aria-labelledby="needs-heading">
                 <h2 id="needs-heading">Supports your needs</h2>
                 {trip.supports_your_needs?.length > 0 ? (
                   <ul className="trip-needs">
@@ -165,31 +137,30 @@ export default function TripDetails() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="trip-about">You haven't added any accessibility needs to your profile yet.</p>
+                  <p className="trip-text">You haven't added any accessibility needs to your profile yet.</p>
                 )}
               </section>
 
-              <section aria-labelledby="itinerary-heading">
+              <section className="trip-section" aria-labelledby="itinerary-heading">
                 <h2 id="itinerary-heading">Itinerary</h2>
                 {trip.itinerary?.length > 0 ? (
-                  <ol className="trip-itinerary">
+                  <ol className="trip-timeline">
                     {trip.itinerary.map(day => (
                       <li key={day.day_number}>
-                        <span className="trip-day">Day {day.day_number}</span>
-                        <div>
-                          <h3>{day.title}</h3>
-                          <p>{day.text}</p>
-                        </div>
+                        <span className="trip-timeline-num" aria-hidden="true">{day.day_number}</span>
+                        <span className="trip-timeline-day">Day {day.day_number}</span>
+                        <h3>{day.title}</h3>
+                        <p>{day.text}</p>
                       </li>
                     ))}
                   </ol>
                 ) : (
-                  <p className="trip-about">The organizer hasn't shared the day-by-day plan yet.</p>
+                  <p className="trip-text">The organizer hasn't shared the day-by-day plan yet.</p>
                 )}
               </section>
             </div>
 
-            <aside className="trip-reserve" aria-label="Price and reservation">
+            <aside className="trip-reserve" aria-label="Trip details and reservation">
               <p className="trip-price">
                 <strong>{Number(trip.price_mad).toLocaleString()} MAD</strong>
                 <span> / person</span>
@@ -201,8 +172,20 @@ export default function TripDetails() {
                   <dd>{formatRange(trip.start_date, trip.end_date)}</dd>
                 </div>
                 <div>
-                  <dt>Departure</dt>
+                  <dt>Departure city</dt>
                   <dd>{trip.departure_city}</dd>
+                </div>
+                <div>
+                  <dt>End city</dt>
+                  <dd>{trip.destination}</dd>
+                </div>
+                <div>
+                  <dt>Duration</dt>
+                  <dd>{formatDuration(trip.start_date, trip.end_date)}</dd>
+                </div>
+                <div>
+                  <dt>Group size</dt>
+                  <dd>Max. {trip.total_spots}</dd>
                 </div>
                 <div>
                   <dt>Spots left</dt>

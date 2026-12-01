@@ -1,8 +1,9 @@
-﻿/* Trip details. Uses the same page edge as the traveler home so the nav and content line up. */
+﻿/* Trip details. Same page edge as the traveler home so the nav and content line up. */
 
 .trip-details-page {
   --orange: #f76b15;
   --purple: #7435a5;
+  --green: #2f8a5b;
   --text: #1b192c;
   --muted: #6e6b78;
   --border: #e5e1da;
@@ -19,14 +20,14 @@
 }
 
 .trip-details {
-  padding: 12px var(--gutter) 28px;
+  padding: 28px var(--gutter) 64px;
 }
 
 .trip-back {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 12px;
+  margin-bottom: 20px;
   color: #c94d08;
   font-size: 14px;
   font-weight: 500;
@@ -42,12 +43,20 @@
   text-decoration: underline;
 }
 
+/* Two columns: the trip on the left, price card on the right (tops line up) */
+
+.trip-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 32px;
+  align-items: start;
+}
+
 /* Photo */
 
 .trip-photo {
   position: relative;
-  height: clamp(190px, 27vh, 300px);
-  margin-bottom: 16px;
+  height: clamp(240px, 38vh, 360px);
   border-radius: 22px;
   overflow: hidden;
   background: linear-gradient(135deg, #c7d9c0, #e5c9aa);
@@ -80,59 +89,37 @@
   font-weight: 500;
 }
 
-/* Two columns: photo and trip on the left, price card on the right */
-
-.trip-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 32px;
-  align-items: start;
-}
-
-.trip-main h1 {
-  margin: 0;
-  font-size: clamp(26px, 3vw, 34px);
+.trip-title {
+  margin: 24px 0 0;
+  font-size: clamp(26px, 3vw, 32px);
   line-height: 1.2;
 }
 
-.trip-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 22px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-  color: var(--muted);
-  font-size: 14px;
+/* Sections, separated by a thin line */
+
+.trip-section {
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
 }
 
-.trip-meta li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.trip-section h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
 }
 
-.trip-main section {
-  margin-top: 16px;
-}
-
-.trip-main h2 {
-  margin: 0 0 8px;
-  font-size: 19px;
-}
-
-.trip-about {
+.trip-text {
   margin: 0;
-  max-width: 70ch;
-  line-height: 1.6;
+  max-width: 72ch;
   font-size: 15px;
+  line-height: 1.6;
 }
 
-/* Supports your needs */
+/* Supports your needs: green check + plain text */
 
 .trip-needs {
   display: grid;
-  gap: 8px;
+  gap: 14px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -141,72 +128,94 @@
 .trip-needs li {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 10px 14px;
-  background: #f1e8f9;
-  border: 1px solid #c9b2e0;
-  border-radius: 12px;
+  gap: 10px;
 }
 
 .trip-needs svg {
   flex: none;
   margin-top: 1px;
-  color: var(--purple);
+  color: var(--green);
 }
 
 .trip-needs strong {
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .trip-needs p {
   margin: 3px 0 0;
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
-/* Itinerary */
+/* Itinerary: numbered dots joined by a line */
 
-.trip-itinerary {
-  display: grid;
-  gap: 10px;
+.trip-timeline {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.trip-itinerary li {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
+.trip-timeline li {
+  position: relative;
+  padding: 0 0 24px 52px;
 }
 
-.trip-day {
-  flex: none;
-  min-width: 58px; /* same width for every day so the titles line up */
-  text-align: center;
-  background: #fde3d2;
-  color: var(--text);
-  border-radius: 20px;
-  padding: 4px 11px;
+.trip-timeline li::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 32px;
+  bottom: 0;
+  width: 2px;
+  background: var(--text);
+}
+
+.trip-timeline li:last-child {
+  padding-bottom: 0;
+}
+
+.trip-timeline li:last-child::before {
+  display: none;
+}
+
+.trip-timeline-num {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--text);
+  color: white;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.trip-timeline-day {
+  display: block;
+  padding-top: 2px;
+  color: #c94d08;
   font-size: 12px;
   font-weight: 600;
+  text-transform: uppercase;
 }
 
-.trip-itinerary h3 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
+.trip-timeline h3 {
+  margin: 2px 0 0;
+  font-size: 16px;
 }
 
-.trip-itinerary p {
-  margin: 3px 0 0;
+.trip-timeline p {
+  margin: 5px 0 0;
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
-/* Price and reserve card */
+/* Price card: everything practical about the trip lives here */
 
 .trip-reserve {
   position: sticky;
@@ -224,7 +233,7 @@
 }
 
 .trip-price strong {
-  font: 700 26px 'Poppins', sans-serif;
+  font: 700 28px 'Poppins', sans-serif;
 }
 
 .trip-price span {
@@ -305,7 +314,7 @@
   outline-offset: 3px;
 }
 
-/* Phones and small tablets: one column, reserve card under the trip */
+/* Phones and small tablets: one column, price card under the trip */
 
 @media (max-width: 900px) {
   .trip-body {
