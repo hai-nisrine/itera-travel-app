@@ -5,8 +5,8 @@ const AuthContext = createContext(null)
 
 // Each role's first page
 export function homeFor(role) {
-  return role === 'organizer' ? '/organizer/new' : '/home'
-}
+  return role === 'organizer' ? '/organizer/new' : '/dashboard'
+  }
 
 export function AuthProvider({ children }) {
   const [token, setTokenState] = useState(getToken())
