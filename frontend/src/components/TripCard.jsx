@@ -1,4 +1,5 @@
 ﻿import { Link } from 'react-router-dom'
+import { formatRange } from '../utils/dates.js'
 
 export default function TripCard({ trip, rank }) {
   return (
@@ -24,7 +25,7 @@ export default function TripCard({ trip, rank }) {
         </p>
 
         <p className="trip-dates">
-          {trip.start_date} — {trip.end_date}
+          {formatRange(trip.start_date, trip.end_date)}
         </p>
 
         <p className="trip-agency">{trip.agency_name}</p>
