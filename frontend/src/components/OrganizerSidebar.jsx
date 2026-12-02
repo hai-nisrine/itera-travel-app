@@ -69,7 +69,7 @@ export default function OrganizerSidebar({ drafts, open, onToggle }) {
 
       <nav aria-label="Organizer" className="org-nav">
         <ul className="side-list">
-          <NavItem icon={DashboardIcon}>Dashboard</NavItem>
+          <NavItem to="/organizer/dashboard" icon={DashboardIcon}>Dashboard</NavItem>
         </ul>
 
         <hr className="side-sep" />
