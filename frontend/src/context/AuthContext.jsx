@@ -68,6 +68,11 @@ export function AuthProvider({ children }) {
     return { ok: true, profile: res.data.profile }
   }
 
+    // merge changes into the logged-in user, e.g. after editing the agency profile
+  function updateUser(changes) {
+    setUser((u) => ({ ...u, ...changes }))
+  }
+
   function clearError() {
     setError('')
   }

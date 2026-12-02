@@ -5,6 +5,7 @@ import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import AccessibilityProfile from './pages/AccessibilityProfile.jsx'
 import NewDraft from './pages/organizer/NewDraft.jsx'
+import OrganizerDashboard from './pages/organizer/Dashboard.jsx'
 import Home from './pages/Home.jsx'
 import TripDetails from './pages/TripDetails.jsx'
 
@@ -40,6 +41,11 @@ function AppRoutes() {
       <Route
         path="/organizer/new"
         element={<ProtectedRoute role="organizer"><NewDraft /></ProtectedRoute>}
+      />
+
+      <Route
+        path="/organizer/dashboard"
+        element={<ProtectedRoute role="organizer"><OrganizerDashboard /></ProtectedRoute>}
       />
 
             {/* temporary: shows the profile page until the real traveler dashboard is built */}
