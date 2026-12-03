@@ -1,4 +1,5 @@
-﻿import Slider from '@mui/material/Slider'
+﻿import GlideSelect from './GlideSelect.jsx'
+import Slider from '@mui/material/Slider'
 import DateRangePicker from './DateRangePicker.jsx'
 
 const MAX_BUDGET = 15000
@@ -26,16 +27,27 @@ export default function SearchBar({ preferences, onChange, destinations }) {
 
       <div className="search-field">
         <label htmlFor="destination">Destination</label>
-        <select
-          id="destination"
+        <GlideSelect
+          triggerId="destination"
+          ariaLabel="Destination"
+          options={[
+            { value: '', label: 'Anywhere in Morocco' },
+            ...destinations.map(city => ({ value: city, label: city })),
+          ]}
           value={preferences.destination || ''}
-          onChange={e => onChange('destination', e.target.value || null)}
-        >
-          <option value="">Anywhere in Morocco</option>
-          {destinations.map(city => (
-            <option key={city} value={city}>{city}</option>
-          ))}
-        </select>
+          onChange={city => onChange('destination', city || null)}
+          showTags={false}
+          accentColor="#ad4608"
+          surfaceColor="#ffffff"
+          highlightColor="#fce3d4"
+          textColor="#1b192c"
+          size="md"
+          radius={10}
+          menuWidth={210}
+          popDuration={180}
+          glideDuration={220}
+          rememberPosition
+        />
       </div>
 
       <div className="search-field">

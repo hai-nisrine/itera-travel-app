@@ -97,6 +97,32 @@ test('POST /api/trips/:id/reservations creates reservation, decrements spots_lef
     assert.ok(Array.isArray(listed.upcoming));
     assert.equal(listed.upcoming.length, 1);
     assert.equal(listed.upcoming[0].trip_id, trip.id);
+
+    const reservationId = listed.upcoming[0].id;
+    const listUrl = `${srv.baseUrl}/api/users/me/reservations`;
+    const cancelUrl = `${listUrl}/${reservationId}`;
+    const headers = { Authorization: `Bearer ${token}` };
+
+    // Simulate two cancellation requests arriving together.
+    const responses = await Promise.all([
+        fetch(cancelUrl, { method: 'DELETE', headers }),
+        fetch(cancelUrl, { method: 'DELETE', headers })
+    ]);
+    for (const response of responses) {
+        assert.equal(response.status, 200);
+        assert.equal((await response.json()).status, 'cancelled');
+    }
+
+    // One booking was cancelled, so capacity should be back at its starting value.
+    const capacity = await pool.query('SELECT spots_left FROM trips WHERE id = $1', [trip.id]);
+    assert.equal(capacity.rows[0].spots_left, trip.spots_left);
+
+    // Reload the same data the dashboard uses.
+    const refreshed = await fetch(listUrl, { headers });
+    assert.equal(refreshed.status, 200);
+    const history = await refreshed.json();
+    assert.equal(history.upcoming.length, 0);
+    assert.ok(history.past.some(r => r.id === reservationId && r.status === 'cancelled'));
 });
 
 test('POST /api/trips/:id/reservations returns 422 when trip does not support traveler accessibility needs', async (t) => {

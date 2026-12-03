@@ -436,3 +436,37 @@
     margin-top: 24px;
   }
 }
+/*
+From Uiverse.io by SteveBloX - https://uiverse.io/SteveBloX/dangerous-warthog-85
+MIT License, Copyright (c) SteveBloX (SteveBloX)
+*/
+.traveler-home .traveler-trip-card {
+  position: relative;
+  transition: transform .5s, border-color .5s, box-shadow .5s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .traveler-home .traveler-trip-card:hover {
+    z-index: 1;
+    border-color: var(--orange, #f76b15);
+    box-shadow: 12px 17px 51px rgb(27 25 44 / 18%);
+    transform: scale(1.05);
+  }
+}
+
+.traveler-home .traveler-trip-card:focus-within {
+  border-color: var(--orange, #f76b15);
+}
+
+.traveler-home .traveler-trip-card:active {
+  transform: scale(.95) rotateZ(1.7deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .traveler-home .traveler-trip-card,
+  .traveler-home .traveler-trip-card:hover,
+  .traveler-home .traveler-trip-card:active {
+    transition: none;
+    transform: none;
+  }
+}

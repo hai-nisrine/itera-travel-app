@@ -1,4 +1,5 @@
-﻿import { Link, NavLink, useLocation } from 'react-router-dom'
+﻿import LogoutButton from './LogoutButton.jsx'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import logo from '../assets/itera-logo.png'
 
 export default function TravelerNav({ user, logout }) {
@@ -27,7 +28,7 @@ export default function TravelerNav({ user, logout }) {
         <span className="traveler-avatar" aria-label={user?.name || 'Account'}>
           {user?.name?.charAt(0).toUpperCase() || 'T'}
         </span>
-        <button type="button" onClick={logout}>Log out</button>
+        <LogoutButton onClick={logout} />
       </div>
     </nav>
   )

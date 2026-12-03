@@ -15,6 +15,7 @@ export default function ReserveDialog({
   onReserved
 }) {
   const dialogRef = useRef(null)
+  const submittingRef = useRef(false)
   const [seats, setSeats] = useState(1)
   const [submitting, setSubmitting] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
@@ -43,7 +44,7 @@ export default function ReserveDialog({
     function handleKeyDown(e) {
       if (e.key === 'Escape') {
         e.preventDefault()
-        if (!submitting) onClose()
+        if (!submittingRef.current) onClose()
         return
       }
 
@@ -70,13 +71,14 @@ export default function ReserveDialog({
         previousFocus.focus()
       }
     }
-  }, [open, onClose, submitting])
+  }, [open, onClose])
 
   if (!open || !trip) return null
 
   async function handleConfirm(e) {
     e.preventDefault()
-    if (submitting) return
+    if (submittingRef.current) return
+    submittingRef.current = true
     setSubmitting(true)
     setErrorMsg('')
 
@@ -87,12 +89,13 @@ export default function ReserveDialog({
 
     setSubmitting(false)
 
+    submittingRef.current = false
     if (!res.ok) {
       setErrorMsg(res.error || 'Could not complete your reservation.')
       return
     }
 
-    setConfirmed(true)
+    onClose()
     if (typeof onReserved === 'function') {
       onReserved(res.data, seats)
     }

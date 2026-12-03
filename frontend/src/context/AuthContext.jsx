@@ -1,11 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+﻿import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { request, getToken, setToken, setUnauthorizedHandler } from '../api/client.js'
 
 const AuthContext = createContext(null)
 
 // Each role's first page
 export function homeFor(role) {
-  return role === 'organizer' ? '/organizer/new' : '/dashboard'
+  return role === 'organizer' ? '/organizer/new' : '/home'
   }
 
 export function AuthProvider({ children }) {

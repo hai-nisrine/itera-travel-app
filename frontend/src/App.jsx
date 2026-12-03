@@ -1,4 +1,5 @@
-﻿import { Routes, Route, Navigate } from 'react-router-dom'
+﻿import TravelerDashboard from './pages/TravelerDashboard.jsx'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth, homeFor } from './context/AuthContext.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import Login from './pages/Login.jsx'
@@ -48,8 +49,8 @@ function AppRoutes() {
         element={<ProtectedRoute role="organizer"><OrganizerDashboard /></ProtectedRoute>}
       />
 
-            {/* temporary: shows the profile page until the real traveler dashboard is built */}
-      <Route path="/dashboard" element={<Navigate to="/home" replace />} />
+            
+      <Route path="/dashboard" element={<ProtectedRoute role="traveler"><TravelerDashboard /></ProtectedRoute>} />
       <Route path="*" element={<RootRedirect />} />
     </Routes>
   )

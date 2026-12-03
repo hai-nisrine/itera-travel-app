@@ -1,7 +1,8 @@
+﻿import LogoutButton from './LogoutButton.jsx'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import logo from '../assets/itera-logo.png'
-import { DashboardIcon, PenIcon, SearchIcon, FileIcon, PanelIcon, LogoutIcon } from './Icons.jsx'
+import { DashboardIcon, PenIcon, SearchIcon, FileIcon, PanelIcon } from './Icons.jsx'
 
 const initials = (name = '') =>
   name
@@ -102,14 +103,10 @@ export default function OrganizerSidebar({ drafts, open, onToggle }) {
         <span className="avatar" aria-hidden="true">{initials(user?.name)}</span>
         <div className="org-user-text side-text">
           <span className="org-user-name">{user?.name}</span>
-          <button type="button" className="text-btn" onClick={handleLogout}>
-            Log out
-          </button>
+          <LogoutButton onClick={handleLogout} />
         </div>
         {!open && (
-          <button type="button" className="icon-btn" onClick={handleLogout} aria-label="Log out" title="Log out">
-            <LogoutIcon />
-          </button>
+          <LogoutButton onClick={handleLogout} />
         )}
       </div>
     </aside>
