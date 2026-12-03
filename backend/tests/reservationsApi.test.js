@@ -1,0 +1,125 @@
+﻿import test from 'node:test';
+import assert from 'node:assert/strict';
+import jwt from 'jsonwebtoken';
+import pool from '../config/db.js';
+
+const BASE_URL = process.env.API_BASE_URL || 'http://localhost:8000';
+
+function makeToken(userId, role = 'traveler') {
+    return jwt.sign({ userId, role }, process.env.JWT_SECRET, { expiresIn: '1h' });
+}
+
+test('POST /api/trips/:id/reservations creates reservation, decrements spots_left, and blocks duplicates with 409', async (t) => {
+    const email = `res-test-${Date.now()}@example.com`;
+    const userRes = await pool.query(
+        `INSERT INTO users (name, email, password_hash, role)
+         VALUES ('Test Traveler', $1, 'hashed-pw', 'traveler')
+         RETURNING id`,
+        [email]
+    );
+    const travelerId = userRes.rows[0].id;
+
+    const tripRes = await pool.query(
+        `SELECT id, spots_left
+         FROM trips
+         WHERE status = 'published'
+           AND start_date >= CURRENT_DATE
+           AND spots_left >= 2
+         ORDER BY id ASC
+         LIMIT 1`
+    );
+
+    t.after(async () => {
+        await pool.query('DELETE FROM reservations WHERE traveler_id = $1', [travelerId]);
+        if (tripRes.rows[0]) {
+            await pool.query('UPDATE trips SET spots_left = $1 WHERE id = $2', [
+                tripRes.rows[0].spots_left,
+                tripRes.rows[0].id
+            ]);
+        }
+        await pool.query('DELETE FROM users WHERE id = $1', [travelerId]);
+    });
+
+    assert.ok(tripRes.rows.length > 0, 'Expected at least one upcoming published trip with >= 2 spots');
+    const trip = tripRes.rows[0];
+    const token = makeToken(travelerId, 'traveler');
+
+    const createResp = await fetch(`${BASE_URL}/api/trips/${trip.id}/reservations`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ seats: 1 })
+    });
+
+    assert.equal(createResp.status, 201);
+    const created = await createResp.json();
+    assert.equal(created.spots_left, trip.spots_left - 1);
+
+    const dupResp = await fetch(`${BASE_URL}/api/trips/${trip.id}/reservations`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ seats: 1 })
+    });
+    assert.equal(dupResp.status, 409);
+
+    const listResp = await fetch(`${BASE_URL}/api/users/me/reservations`, {
+        headers: { Authorization: `Bearer ${token}` }
+    });
+    assert.equal(listResp.status, 200);
+    const listed = await listResp.json();
+    assert.ok(Array.isArray(listed.upcoming));
+    assert.equal(listed.upcoming.length, 1);
+    assert.equal(listed.upcoming[0].trip_id, trip.id);
+});
+
+test('POST /api/trips/:id/reservations returns 422 when trip does not support traveler accessibility needs', async (t) => {
+    const email = `a11y-test-${Date.now()}@example.com`;
+    const userRes = await pool.query(
+        `INSERT INTO users (name, email, password_hash, role)
+         VALUES ('A11y Traveler', $1, 'hashed-pw', 'traveler')
+         RETURNING id`,
+        [email]
+    );
+    const travelerId = userRes.rows[0].id;
+
+    await pool.query(
+        `INSERT INTO accessibility_profiles (user_id, service_animal_support)
+         VALUES ($1, TRUE)`,
+        [travelerId]
+    );
+
+    const tripRes = await pool.query(
+        `SELECT t.id
+         FROM trips AS t
+         LEFT JOIN trip_accessibility AS a ON a.trip_id = t.id
+         WHERE t.status = 'published'
+           AND t.start_date >= CURRENT_DATE
+           AND COALESCE(a.service_animal_support, FALSE) IS NOT TRUE
+         ORDER BY t.id ASC
+         LIMIT 1`
+    );
+
+    t.after(async () => {
+        await pool.query('DELETE FROM accessibility_profiles WHERE user_id = $1', [travelerId]);
+        await pool.query('DELETE FROM users WHERE id = $1', [travelerId]);
+    });
+
+    assert.ok(tripRes.rows.length > 0, 'Expected an upcoming published trip without service_animal_support');
+    const token = makeToken(travelerId, 'traveler');
+
+    const resp = await fetch(`${BASE_URL}/api/trips/${tripRes.rows[0].id}/reservations`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ seats: 1 })
+    });
+
+    assert.equal(resp.status, 422);
+});
