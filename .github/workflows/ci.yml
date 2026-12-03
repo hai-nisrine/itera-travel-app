@@ -1,4 +1,4 @@
-name: Itera CI
+﻿name: Itera CI
 
 on:
   pull_request:
@@ -52,7 +52,7 @@ jobs:
         env:
           POSTGRES_DB: itera_test
           POSTGRES_USER: itera_user
-          POSTGRES_PASSWORD: ${{ secrets.CI_DB_PW }}
+          POSTGRES_PASSWORD: itera-ci-${{ github.run_id }}
         ports:
           - 5432:5432
         options: >-
@@ -65,7 +65,7 @@ jobs:
       DB_HOST: localhost
       DB_PORT: 5432
       DB_USER: itera_user
-      DB_PASSWORD: ${{ secrets.CI_DB_PW }}
+      DB_PASSWORD: itera-ci-${{ github.run_id }}
       DB_NAME: itera_test
 
     steps:
