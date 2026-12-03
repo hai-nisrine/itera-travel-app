@@ -1,7 +1,7 @@
 import express from 'express';
 import { authenticate } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
-import { getDrafts, saveDraft, getMe } from '../controllers/organizerController.js';
+import { getDrafts, saveDraft, getMe, updateMe, getDashboard } from '../controllers/organizerController.js';
 
 const router = express.Router();
 
@@ -11,5 +11,7 @@ router.use(authenticate, requireRole('organizer'));
 router.get('/drafts', getDrafts);
 router.post('/drafts', saveDraft);
 router.get('/me', getMe);
+router.put('/me', updateMe);
+router.get('/dashboard', getDashboard);
 
 export default router;

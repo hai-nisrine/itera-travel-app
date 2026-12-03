@@ -1,0 +1,370 @@
+/* Organizer dashboard. Uses the colors from styles.css (--ink, --line, --orange, --purple...). */
+
+.od {
+  width: 100%;
+  max-width: 1180px;
+  padding: 40px 0 56px;
+}
+
+.od-head h1 {
+  margin: 0;
+  font-size: 30px;
+}
+
+.od-head p {
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+/* three counts */
+
+.od-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 28px 0 0;
+}
+
+.od-stats div {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+}
+
+.od-stats dt {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.od-stats dd {
+  margin: 4px 0 0;
+  font: 700 30px 'Poppins', sans-serif;
+  color: var(--ink);
+}
+
+.od-sample {
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+/* two columns whose headings line up */
+
+.od-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
+  margin-top: 24px;
+}
+
+.od-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+}
+
+.od-card h2 {
+  margin: 0 0 16px;
+  font-size: 19px;
+}
+
+.od-muted {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.od-error {
+  margin: 12px 0 0;
+  color: #a42121;
+  font-size: 14px;
+}
+
+/* My trips */
+
+.od-trips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.od-trip {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+
+.od-trip:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.od-trip:last-child {
+  padding-bottom: 0;
+}
+
+.od-trip-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.od-trip-thumb {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--orange-tint);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: var(--orange-dark);
+}
+
+.od-trip-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.od-trip-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.od-trip-info h3 {
+  margin: 0;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.od-trip-info p {
+  margin: 3px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.od-spots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.od-bar {
+  width: 80px;
+  height: 6px;
+  border-radius: 6px;
+  background: var(--orange-tint);
+  overflow: hidden;
+}
+
+.od-bar span {
+  display: block;
+  height: 100%;
+  background: var(--orange);
+}
+
+.od-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background: var(--panel);
+  color: var(--ink);
+  font: 500 13px 'Inter', sans-serif;
+  cursor: pointer;
+}
+
+.od-toggle:hover,
+.od-toggle[aria-expanded='true'] {
+  border-color: var(--purple-line);
+  background: var(--purple-tint);
+}
+
+/* Who reserved table */
+
+.od-who {
+  margin-top: 14px;
+  overflow-x: auto;
+}
+
+.od-who table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.od-who th {
+  text-align: left;
+  color: var(--ink-soft);
+  font-weight: 500;
+  padding: 0 10px 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.od-who td {
+  vertical-align: top;
+  padding: 10px 10px 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.od-who tr:last-child td {
+  border-bottom: 0;
+}
+
+.od-who td strong {
+  display: block;
+  font-size: 14px;
+}
+
+.od-who td a {
+  display: block;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.od-who td a:hover {
+  text-decoration: underline;
+}
+
+.od-needs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.od-needs li {
+  background: var(--purple-tint);
+  color: var(--purple);
+  border-radius: 20px;
+  padding: 3px 9px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.od-note {
+  max-width: 220px;
+  line-height: 1.45;
+}
+
+/* Agency profile */
+
+.od-details {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.od-details div {
+  display: grid;
+  gap: 2px;
+}
+
+.od-details dt {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.od-details dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.od-btn {
+  margin-top: 18px;
+  padding: 9px 18px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background: var(--panel);
+  color: var(--ink);
+  font: 500 14px 'Inter', sans-serif;
+  cursor: pointer;
+}
+
+.od-btn:hover {
+  border-color: var(--ink-soft);
+}
+
+.od-btn.primary {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: white;
+  font-weight: 600;
+}
+
+.od-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.od-form {
+  display: grid;
+  gap: 12px;
+}
+
+.od-field label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.od-field input {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+}
+
+.od-field input:focus {
+  outline: none;
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px var(--orange-tint);
+}
+
+.od-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.od-form-actions .od-btn {
+  margin-top: 6px;
+}
+
+.od :focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1000px) {
+  .od-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .od-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .od-trip-row {
+    flex-wrap: wrap;
+  }
+}
