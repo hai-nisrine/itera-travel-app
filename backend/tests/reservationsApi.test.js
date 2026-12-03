@@ -4,9 +4,10 @@ import jwt from 'jsonwebtoken';
 import pool from '../config/db.js';
 
 const BASE_URL = process.env.API_BASE_URL || 'http://localhost:8000';
+const JWT_SECRET = process.env.JWT_SECRET || 'test-jwt-secret';
 
 function makeToken(userId, role = 'traveler') {
-    return jwt.sign({ userId, role }, process.env.JWT_SECRET, { expiresIn: '1h' });
+    return jwt.sign({ userId, role }, JWT_SECRET, { expiresIn: '1h' });
 }
 
 test('POST /api/trips/:id/reservations creates reservation, decrements spots_left, and blocks duplicates with 409', async (t) => {
