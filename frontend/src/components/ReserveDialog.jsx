@@ -82,7 +82,7 @@ export default function ReserveDialog({
 
     const res = await request(`/api/trips/${encodeURIComponent(trip.id)}/reservations`, {
       method: 'POST',
-      body: JSON.stringify({ seats })
+      body: { seats }
     })
 
     setSubmitting(false)
