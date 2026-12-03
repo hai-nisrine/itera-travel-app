@@ -77,6 +77,12 @@ async function makeOrganizer(t) {
                  CURRENT_DATE + 30, CURRENT_DATE + 32, 1500, 10, 7, 'published') RETURNING id`,
         [profile.id]
     );
+    // other test files run at the same time and check every published trip has its itinerary
+    await pool.query(
+        `INSERT INTO trip_itinerary (trip_id, day_number, title, text)
+         SELECT $1, d, 'Day ' || d, 'Test day.' FROM generate_series(1, 3) AS d`,
+        [trip.id]
+    );
     t.after(async () => {
         await pool.query('DELETE FROM trips WHERE id = $1', [trip.id]);
         await pool.query('DELETE FROM organizer_profiles WHERE id = $1', [profile.id]);
