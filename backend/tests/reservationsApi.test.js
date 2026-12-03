@@ -1,16 +1,36 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
+import http from 'node:http';
+import express from 'express';
 import jwt from 'jsonwebtoken';
 import pool from '../config/db.js';
+import reservationRoutes from '../routes/reservationRoutes.js';
+import userRoutes from '../routes/userRoutes.js';
 
-const BASE_URL = process.env.API_BASE_URL || 'http://localhost:8000';
 const JWT_SECRET = process.env.JWT_SECRET || 'test-jwt-secret';
+process.env.JWT_SECRET = JWT_SECRET;
 
 function makeToken(userId, role = 'traveler') {
     return jwt.sign({ userId, role }, JWT_SECRET, { expiresIn: '1h' });
 }
 
+async function startTestServer() {
+    const app = express();
+    app.use(express.json());
+    app.use('/api/trips', reservationRoutes);
+    app.use('/api/users', userRoutes);
+
+    const server = http.createServer(app);
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const { port } = server.address();
+    return {
+        baseUrl: `http://127.0.0.1:${port}`,
+        close: () => new Promise((resolve) => server.close(resolve))
+    };
+}
+
 test('POST /api/trips/:id/reservations creates reservation, decrements spots_left, and blocks duplicates with 409', async (t) => {
+    const srv = await startTestServer();
     const email = `res-test-${Date.now()}@example.com`;
     const userRes = await pool.query(
         `INSERT INTO users (name, email, password_hash, role)
@@ -39,13 +59,14 @@ test('POST /api/trips/:id/reservations creates reservation, decrements spots_lef
             ]);
         }
         await pool.query('DELETE FROM users WHERE id = $1', [travelerId]);
+        await srv.close();
     });
 
     assert.ok(tripRes.rows.length > 0, 'Expected at least one upcoming published trip with >= 2 spots');
     const trip = tripRes.rows[0];
     const token = makeToken(travelerId, 'traveler');
 
-    const createResp = await fetch(`${BASE_URL}/api/trips/${trip.id}/reservations`, {
+    const createResp = await fetch(`${srv.baseUrl}/api/trips/${trip.id}/reservations`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -58,7 +79,7 @@ test('POST /api/trips/:id/reservations creates reservation, decrements spots_lef
     const created = await createResp.json();
     assert.equal(created.spots_left, trip.spots_left - 1);
 
-    const dupResp = await fetch(`${BASE_URL}/api/trips/${trip.id}/reservations`, {
+    const dupResp = await fetch(`${srv.baseUrl}/api/trips/${trip.id}/reservations`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -68,7 +89,7 @@ test('POST /api/trips/:id/reservations creates reservation, decrements spots_lef
     });
     assert.equal(dupResp.status, 409);
 
-    const listResp = await fetch(`${BASE_URL}/api/users/me/reservations`, {
+    const listResp = await fetch(`${srv.baseUrl}/api/users/me/reservations`, {
         headers: { Authorization: `Bearer ${token}` }
     });
     assert.equal(listResp.status, 200);
@@ -79,6 +100,7 @@ test('POST /api/trips/:id/reservations creates reservation, decrements spots_lef
 });
 
 test('POST /api/trips/:id/reservations returns 422 when trip does not support traveler accessibility needs', async (t) => {
+    const srv = await startTestServer();
     const email = `a11y-test-${Date.now()}@example.com`;
     const userRes = await pool.query(
         `INSERT INTO users (name, email, password_hash, role)
@@ -108,12 +130,13 @@ test('POST /api/trips/:id/reservations returns 422 when trip does not support tr
     t.after(async () => {
         await pool.query('DELETE FROM accessibility_profiles WHERE user_id = $1', [travelerId]);
         await pool.query('DELETE FROM users WHERE id = $1', [travelerId]);
+        await srv.close();
     });
 
     assert.ok(tripRes.rows.length > 0, 'Expected an upcoming published trip without service_animal_support');
     const token = makeToken(travelerId, 'traveler');
 
-    const resp = await fetch(`${BASE_URL}/api/trips/${tripRes.rows[0].id}/reservations`, {
+    const resp = await fetch(`${srv.baseUrl}/api/trips/${tripRes.rows[0].id}/reservations`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
