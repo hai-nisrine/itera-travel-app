@@ -1,0 +1,218 @@
+﻿.reserve-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(27, 25, 44, 0.52);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.reserve-dialog {
+  width: 100%;
+  max-width: 460px;
+  background: #ffffff;
+  color: #1b192c;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 18px 48px rgba(27, 25, 44, 0.22);
+}
+
+.reserve-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.reserve-subtitle {
+  margin: 4px 0 0;
+  color: #6e6b78;
+  font-size: 14px;
+}
+
+.reserve-form {
+  margin-top: 18px;
+  display: grid;
+  gap: 14px;
+}
+
+.reserve-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-top: 1px solid #e5e1da;
+  border-bottom: 1px solid #e5e1da;
+}
+
+.reserve-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1b192c;
+}
+
+.reserve-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.reserve-stepper button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #d5d0c7;
+  background: #faf8f3;
+  color: #1b192c;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reserve-stepper button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.reserve-seat-count {
+  min-width: 20px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.reserve-total-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e5e1da;
+  font-size: 14px;
+  color: #6e6b78;
+}
+
+.reserve-total-row strong {
+  font-size: 18px;
+  color: #1b192c;
+  font-family: 'Poppins', sans-serif;
+}
+
+.reserve-needs-block {
+  display: grid;
+  gap: 8px;
+}
+
+.reserve-need-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reserve-need-chips li {
+  background: #f3ecfb;
+  color: #7435a5;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.reserve-muted {
+  margin: 0;
+  font-size: 13px;
+  color: #6e6b78;
+}
+
+.reserve-notice {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f7f3fc;
+  color: #3a354d;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.reserve-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fdecec;
+  color: #b42318;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.reserve-confirmed {
+  margin-top: 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.reserve-confirmed-badge {
+  display: inline-block;
+  width: fit-content;
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #e7f6ee;
+  color: #2f8a5b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.reserve-confirmed-copy {
+  margin: 0;
+  font-size: 14px;
+  color: #1b192c;
+}
+
+.reserve-dashboard-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  border-radius: 30px;
+  background: #7435a5;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.reserve-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.reserve-cancel-btn {
+  padding: 10px 18px;
+  border-radius: 30px;
+  border: 1px solid #d5d0c7;
+  background: #ffffff;
+  color: #1b192c;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reserve-confirm-btn {
+  padding: 10px 20px;
+  border-radius: 30px;
+  border: 0;
+  background: #f76b15;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reserve-confirm-btn:disabled,
+.reserve-cancel-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

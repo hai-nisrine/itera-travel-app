@@ -9,7 +9,8 @@ import activitiesRoutes from './routes/activitiesRoutes.js';
 import preferencesRoutes from './routes/preferencesRoutes.js';
 import matchesRoutes from './routes/matchesRoutes.js';
 import tripsRoutes from './routes/tripsRoutes.js';
-
+import reservationRoutes from './routes/reservationRoutes.js';
+import userRoutes from './routes/userRoutes.js';
 
 dotenv.config();
 
@@ -27,6 +28,8 @@ app.use('/api/activities', activitiesRoutes);
 app.use('/api/users/me/preferences', preferencesRoutes);
 app.use('/api/matches', matchesRoutes);
 app.use('/api/trips', tripsRoutes);
+app.use('/api/trips', reservationRoutes);
+app.use('/api/users', userRoutes);
 
 try {
     const result = await pool.query('SELECT NOW()');

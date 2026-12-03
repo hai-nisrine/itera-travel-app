@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { request } from '../api/client.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import TravelerNav from '../components/TravelerNav.jsx'
+import ReserveDialog from '../components/ReserveDialog.jsx'
 import { formatRange, formatDuration } from '../utils/dates.js'
 import './Home.css'
 import './TripDetails.css'
@@ -22,6 +23,7 @@ export default function TripDetails() {
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
   const [error, setError] = useState('')
+  const [dialogOpen, setDialogOpen] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -45,6 +47,17 @@ export default function TripDetails() {
       active = false
     }
   }, [id])
+
+  function handleReserved(reservationData) {
+    setTrip(prev => (prev ? {
+      ...prev,
+      already_reserved: true,
+      reserved_seats: reservationData?.seats ?? prev.reserved_seats,
+      spots_left: typeof reservationData?.spots_left === 'number'
+        ? reservationData.spots_left
+        : Math.max(0, prev.spots_left - (reservationData?.seats || 1))
+    } : prev))
+  }
 
   return (
     <div className="trip-details-page">
@@ -173,14 +186,42 @@ export default function TripDetails() {
                 </div>
               </dl>
 
-              <button type="button" className="trip-reserve-btn" disabled>
-                Reserve your spot
-              </button>
-              <p className="trip-reserve-note">Reservations open soon</p>
+              {trip.already_reserved ? (
+                <div className="trip-reserved-box" role="status">
+                  <span className="trip-reserved-badge">Spot reserved</span>
+                  <Link to="/dashboard" className="trip-dashboard-link">
+                    View in dashboard
+                  </Link>
+                </div>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="trip-reserve-btn"
+                    disabled={trip.spots_left <= 0}
+                    onClick={() => setDialogOpen(true)}
+                  >
+                    Reserve your spot
+                  </button>
+                  <p className="trip-reserve-note">
+                    {trip.spots_left > 0
+                      ? 'No payment is taken on Itera'
+                      : 'No spots left on this trip'}
+                  </p>
+                </>
+              )}
             </aside>
           </div>
         )}
       </main>
+
+      <ReserveDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        trip={trip}
+        travelerNeeds={trip?.traveler_needs || []}
+        onReserved={handleReserved}
+      />
     </div>
   )
 }

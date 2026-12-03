@@ -324,4 +324,29 @@
   .trip-reserve {
     position: static;
   }
+}.trip-reserved-box {
+  margin-top: 14px;
+  display: grid;
+  gap: 8px;
+  text-align: center;
+}
+
+.trip-reserved-badge {
+  display: block;
+  padding: 11px 14px;
+  border-radius: 30px;
+  background: #e7f6ee;
+  color: #2f8a5b;
+  font: 600 15px 'Poppins', sans-serif;
+}
+
+.trip-dashboard-link {
+  color: #7435a5;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.trip-dashboard-link:hover {
+  text-decoration: underline;
 }

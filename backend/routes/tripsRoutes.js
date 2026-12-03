@@ -86,7 +86,7 @@ router.get('/:id', authenticate, requireRole('traveler'), async (req, res) => {
 
         const row = tripResult.rows[0];
 
-        const [itineraryResult, activitiesResult, profileResult, matchResult] = await Promise.all([
+        const [itineraryResult, activitiesResult, profileResult, matchResult, existingRes] = await Promise.all([
             pool.query(
                 `SELECT day_number, title, text
                  FROM trip_itinerary
@@ -130,22 +130,35 @@ router.get('/:id', authenticate, requireRole('traveler'), async (req, res) => {
                     ) AS matching_activities,
                     (SELECT COUNT(*)::int FROM selected_activities) AS selected_count`,
                 [req.userId, tripId]
+            ),
+            pool.query(
+                `SELECT id, seats
+                 FROM reservations
+                 WHERE trip_id = $1
+                   AND traveler_id = $2
+                   AND status = 'reserved'
+                 LIMIT 1`,
+                [tripId, req.userId]
             )
         ]);
 
         const userProfile = profileResult.rows[0] || {};
-        const supportsYourNeeds = ACCESSIBILITY_NEEDS
-            .filter(need => userProfile[need.column] === true && row[need.column] === true)
+        const travelerNeeds = ACCESSIBILITY_NEEDS
+            .filter(need => userProfile[need.column] === true)
             .map(({ column, label, description }) => ({
                 key: column,
                 label,
                 description
             }));
 
+        const supportsYourNeeds = travelerNeeds.filter(need => row[need.key] === true);
+
         const { matching_activities = 0, selected_count = 0 } = matchResult.rows[0] || {};
         const matchPercentage = selected_count > 0
             ? Math.round((100 * matching_activities) / selected_count)
             : null;
+
+        const activeReservation = existingRes.rows[0] || null;
 
         return res.json({
             id: row.id,
@@ -173,7 +186,10 @@ router.get('/:id', authenticate, requireRole('traveler'), async (req, res) => {
             activities: activitiesResult.rows,
             itinerary: itineraryResult.rows,
             match_percentage: matchPercentage,
-            supports_your_needs: supportsYourNeeds
+            supports_your_needs: supportsYourNeeds,
+            traveler_needs: travelerNeeds,
+            already_reserved: Boolean(activeReservation),
+            reserved_seats: activeReservation ? activeReservation.seats : 0
         });
     } catch (err) {
         console.error('Failed to load trip details:', err.message);
