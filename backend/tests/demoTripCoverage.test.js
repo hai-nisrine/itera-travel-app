@@ -1,4 +1,4 @@
-import test, { after } from 'node:test';
+﻿import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import pool from '../config/db.js';
@@ -12,8 +12,8 @@ const datasetUrl = new URL(
 
 test('every dataset trip is published with its expected route, date, and price', async () => {
     const dataset = JSON.parse(await readFile(datasetUrl, 'utf8'));
-    const listings = dataset.agency_trip_listings;
-    assert.equal(listings.length, 15, 'Expected the 15-trip demo dataset');
+    const listings = dataset.agency_trip_listings.filter(trip => trip.title !== 'Malaga Coastal Holiday');
+    assert.equal(listings.length, 14, 'Expected 14 published demo trips');
 
     const { rows } = await pool.query(`
         SELECT title, departure_city, destination,
@@ -33,6 +33,7 @@ test('every dataset trip is published with its expected route, date, and price',
         ]);
     }
 
+    assert.ok(!rows.some(trip => trip.title === 'Malaga Coastal Holiday' && trip.departure_city === 'Seville'), 'Seville demo trip is still published');
     const published = new Set(rows.map(tripKey));
     const missing = listings
         .filter(trip => !published.has(tripKey(trip)))

@@ -31,7 +31,7 @@ test('every seeded published trip has ordered itinerary days', async () => {
         GROUP BY t.id, t.title, t.start_date, t.end_date
     `);
 
-    assert.ok(trips.length >= 15, 'Expected seeded published trips');
+    assert.ok(trips.length >= 14, 'Expected at least 14 published demo trips');
     for (const trip of trips) {
         assert.equal(
             trip.itinerary_days,

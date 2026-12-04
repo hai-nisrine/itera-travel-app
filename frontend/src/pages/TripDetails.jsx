@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from 'react'
+﻿import { confetti } from 'party-js'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { request } from '../api/client.js'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -49,6 +50,12 @@ export default function TripDetails() {
   }, [id])
 
   function handleReserved(reservationData) {
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      requestAnimationFrame(() => {
+        const badge = document.querySelector('.trip-reserved-badge')
+        if (badge) confetti(badge)
+      })
+    }
     setTrip(prev => (prev ? {
       ...prev,
       already_reserved: true,

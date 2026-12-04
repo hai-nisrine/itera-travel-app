@@ -167,10 +167,17 @@ export async function getUserReservations(travelerId) {
             t.price_mad,
             t.image_url,
             o.agency_name,
+            ARRAY(
+                SELECT entry.key
+                FROM jsonb_each(to_jsonb(a) - 'trip_id') AS entry
+                WHERE entry.value = 'true'::jsonb
+                ORDER BY entry.key
+            ) AS supported_needs,
             (t.end_date >= CURRENT_DATE) AS is_upcoming
          FROM reservations AS r
          JOIN trips AS t ON t.id = r.trip_id
          JOIN organizer_profiles AS o ON o.id = t.organizer_id
+         LEFT JOIN trip_accessibility a ON a.trip_id = t.id
          WHERE r.traveler_id = $1
          ORDER BY t.start_date ASC, r.created_at DESC`,
         [travelerId]
@@ -194,7 +201,8 @@ export async function getUserReservations(travelerId) {
             start_date: row.start_date,
             end_date: row.end_date,
             image_url: row.image_url,
-            agency_name: row.agency_name
+            agency_name: row.agency_name,
+            supported_needs: row.supported_needs
         };
 
         if (row.is_upcoming && row.status === 'reserved') {

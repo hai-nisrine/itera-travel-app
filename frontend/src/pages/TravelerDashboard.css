@@ -1,0 +1,116 @@
+﻿.traveler-dashboard { min-height: 100vh; background: #faf8f0; color: #29232c; }
+.dashboard-content { max-width: 1100px; margin: auto; padding: 32px 20px 60px; }
+.dashboard-content h1 { margin: 0 0 6px; }
+.dashboard-content > p { margin: 0 0 28px; color: #59535a; }
+.dashboard-columns { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 24px; }
+.dashboard-columns h2 { margin: 0 0 14px; font-size: 1.2rem; }
+.reservations-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.reservations-heading span, .reservation-summary small { color: #625b61; }
+.reservation-card {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 12px;
+  padding: 14px; background: white; border: 1px solid #e4dfd8; border-radius: 16px;
+}
+.reservation-card img { width: 100px; height: 92px; object-fit: cover; border-radius: 10px; }
+.reservation-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.reservation-info h3 { margin: 5px 0; font-size: 1rem; }
+.reservation-info p { margin: 4px 0; font-size: .87rem; }
+.reservation-status { font-size: .8rem; color: #235845; }
+.reservation-summary { display: grid; justify-items: end; gap: 4px; }
+.reservation-summary a { color: #332a3b; padding: 6px 10px; border: 1px solid #ccc4bb; border-radius: 16px; }
+.reservation-summary a:focus-visible { outline: 3px solid #65399b; outline-offset: 2px; }
+@media (max-width: 760px) {
+  .dashboard-columns { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .reservation-card { flex-wrap: wrap; }
+  .reservation-card img { width: 72px; height: 72px; }
+  .reservation-summary { width: 100%; display: flex; align-items: center; gap: 8px; }
+}
+
+.dashboard-placeholder { display: grid; gap: 12px; }
+.placeholder-trip, .placeholder-profile {
+  background: white;
+  border: 1px solid #e4dfd8;
+  border-radius: 16px;
+}
+.placeholder-trip { display: flex; align-items: center; gap: 14px; padding: 14px; }
+.dashboard-placeholder i {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: #eeeae3;
+}
+.placeholder-trip .placeholder-photo { width: 100px; height: 92px; }
+.placeholder-trip > div { flex: 1; display: grid; gap: 10px; }
+.placeholder-trip > div i:nth-child(1) { width: 35%; }
+.placeholder-trip > div i:nth-child(2) { width: 75%; }
+.placeholder-trip > div i:nth-child(3) { width: 55%; }
+.placeholder-profile { display: grid; gap: 24px; padding: 22px; }
+.placeholder-profile i { width: 65%; }
+.placeholder-profile i:nth-child(even) { width: 85%; }
+@media (prefers-reduced-motion: no-preference) {
+  .traveler-dashboard .reservation-card,
+  .traveler-dashboard .traveler-profile-card {
+    animation: dashboard-appear 160ms ease-out;
+  }
+  @keyframes dashboard-appear { from { opacity: .75; } to { opacity: 1; } }
+}
+@media (max-width: 480px) {
+  .placeholder-trip .placeholder-photo { width: 72px; height: 72px; }
+}
+
+.reservation-cancel {
+  padding: 6px 10px;
+  border: 1px solid #ab8078;
+  border-radius: 16px;
+  background: white;
+  color: #81392c;
+  font: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+}
+.reservation-cancel:focus-visible { outline: 3px solid #65399b; outline-offset: 2px; }
+.reservation-cancel:disabled { cursor: wait; }
+.reservation-summary { flex-wrap: wrap; }
+
+/*
+From Uiverse.io by SteveBloX - https://uiverse.io/SteveBloX/dangerous-warthog-85
+MIT License, Copyright (c) SteveBloX (SteveBloX)
+*/
+.traveler-dashboard .reservation-card {
+  box-sizing: border-box;
+  position: relative;
+  background: rgb(255 255 255 / 92%);
+  border: 1px solid var(--border, #e5e1da);
+  border-radius: 17px;
+  box-shadow: 0 4px 14px rgb(27 25 44 / 8%);
+  backdrop-filter: blur(6px);
+  transition: transform .5s, border-color .5s, box-shadow .5s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .traveler-dashboard .reservation-card:hover {
+    z-index: 1;
+    border-color: var(--orange, #f76b15);
+    box-shadow: 12px 17px 51px rgb(27 25 44 / 18%);
+    transform: scale(1.05);
+  }
+}
+
+.traveler-dashboard .reservation-card:focus-within {
+  border-color: var(--orange, #f76b15);
+}
+
+.traveler-dashboard .reservation-card:active {
+  transform: scale(.95) rotateZ(1.7deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .traveler-dashboard .reservation-card,
+  .traveler-dashboard .reservation-card:hover,
+  .traveler-dashboard .reservation-card:active {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
+}

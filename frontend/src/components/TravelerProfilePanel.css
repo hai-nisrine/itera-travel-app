@@ -1,0 +1,50 @@
+﻿.traveler-profile-card {
+  background: white;
+  color: #29232c;
+  border: 1px solid #e4dfd8;
+  border-radius: 16px;
+  padding: 20px;
+}
+.traveler-profile-card dl,
+.traveler-profile-card dd,
+.traveler-profile-card fieldset { margin: 0; }
+.traveler-profile-card dl,
+.profile-edit-fields { display: grid; gap: 16px; }
+.traveler-profile-card fieldset { padding: 0; border: 0; min-width: 0; }
+.traveler-profile-card dt,
+.profile-field,
+.profile-needs legend { font-weight: 600; }
+.traveler-profile-card dd { margin-top: 4px; overflow-wrap: anywhere; }
+.profile-field { display: grid; gap: 5px; }
+.profile-field input,
+.profile-field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #aaa3a0;
+  border-radius: 8px;
+  font: inherit;
+}
+.profile-needs label { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.profile-needs input { accent-color: #673899; }
+.profile-chip {
+  display: inline-block;
+  margin: 2px 4px 2px 0;
+  padding: 3px 9px;
+  border-radius: 12px;
+  color: #532c74;
+  background: #f1e8f8;
+}
+.profile-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.traveler-profile-card button {
+  padding: 8px 16px;
+  border: 1px solid #aaa3a0;
+  border-radius: 20px;
+  background: white;
+  color: #29232c;
+  cursor: pointer;
+}
+.traveler-profile-card dl + button { margin-top: 16px; }
+.traveler-profile-card button[type="submit"] { background: #a63d00; color: white; }
+.traveler-profile-card :focus-visible { outline: 3px solid #65399b; outline-offset: 2px; }
+.profile-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
