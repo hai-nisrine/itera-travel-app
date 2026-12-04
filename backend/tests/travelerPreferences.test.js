@@ -7,6 +7,9 @@ after(() => pool.end());
 
 test('a traveler can save a budget without choosing dates or a destination', async () => {
     const client = await pool.connect();
+    // traveler names are unique (014b), and test files run in parallel,
+    // so every run gets its own name instead of a shared "Test Traveler"
+    const id = randomUUID();
 
     try {
         await client.query('BEGIN');
@@ -15,7 +18,7 @@ test('a traveler can save a budget without choosing dates or a destination', asy
             INSERT INTO users (name, email, password_hash, role)
             VALUES ($1, $2, $3, 'traveler')
             RETURNING id
-        `, ['Test Traveler', `traveler-${randomUUID()}@itera.test`, 'test-only']);
+        `, [`Preferences Tester ${id}`, `traveler-${id}@itera.test`, 'test-only']);
 
         await client.query(`
             INSERT INTO user_preferences (user_id, budget_mad)
