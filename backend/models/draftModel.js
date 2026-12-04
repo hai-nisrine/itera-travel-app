@@ -1,22 +1,37 @@
 import pool from '../config/db.js';
 
-// The organizer's drafts, newest first (uses idx_trip_drafts_organizer)
-export async function listDrafts(organizerId) {
+const COLUMNS = `id, title, prompt, status, missing_fields, destination, duration_days, created_at, updated_at`;
+
+// The organizer's drafts, last edited first. status: 'needs_info', 'ready', or undefined for all.
+export async function listDrafts(organizerId, status) {
     const result = await pool.query(
-        `SELECT id, title, prompt, created_at
+        `SELECT ${COLUMNS}
          FROM trip_drafts
-         WHERE organizer_id = $1
-         ORDER BY created_at DESC, id DESC`,
-        [organizerId]
+         WHERE organizer_id = $1 AND ($2::text IS NULL OR status = $2)
+         ORDER BY updated_at DESC, id DESC`,
+        [organizerId, status ?? null]
     );
     return result.rows;
+}
+
+// how many drafts in each tab of My drafts
+export async function countDrafts(organizerId) {
+    const result = await pool.query(
+        `SELECT COUNT(*)::int AS all,
+                COUNT(*) FILTER (WHERE status = 'needs_info')::int AS needs_info,
+                COUNT(*) FILTER (WHERE status = 'ready')::int AS ready
+         FROM trip_drafts
+         WHERE organizer_id = $1`,
+        [organizerId]
+    );
+    return result.rows[0];
 }
 
 export async function createDraft({ organizerId, prompt, title }) {
     const result = await pool.query(
         `INSERT INTO trip_drafts (organizer_id, prompt, title)
          VALUES ($1, $2, $3)
-         RETURNING id, title, prompt, created_at`,
+         RETURNING ${COLUMNS}`,
         [organizerId, prompt, title]
     );
     return result.rows[0];
