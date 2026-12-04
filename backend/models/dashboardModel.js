@@ -1,32 +1,38 @@
 import pool from '../config/db.js';
 
-// The organizer's published trips with reserved spots, newest first.
-// "Who reserved" stays an empty list until the reservations table (migration 012) is merged.
-export async function getOrganizerTrips(userId) {
-    const result = await pool.query(
-        `SELECT t.id, t.title, t.destination, t.departure_city,
-                to_char(t.start_date, 'YYYY-MM-DD') AS start_date,
-                to_char(t.end_date, 'YYYY-MM-DD') AS end_date,
-                t.price_mad::float AS price_mad,
-                t.total_spots, t.spots_left, t.image_url
-         FROM trips t
-         JOIN organizer_profiles o ON o.id = t.organizer_id
-         WHERE o.user_id = $1 AND t.status = 'published'
-         ORDER BY t.start_date DESC`,
-        [userId]
-    );
+const COLUMNS = `id, title, prompt, status, missing_fields, destination, duration_days, created_at, updated_at`;
 
-    return result.rows.map((trip) => ({
-        ...trip,
-        spots_reserved: trip.total_spots - trip.spots_left,
-        reservations: []
-    }));
+// The organizer's drafts, last edited first. status: 'needs_info', 'ready', or undefined for all.
+export async function listDrafts(organizerId, status) {
+    const result = await pool.query(
+        `SELECT ${COLUMNS}
+         FROM trip_drafts
+         WHERE organizer_id = $1 AND ($2::text IS NULL OR status = $2)
+         ORDER BY updated_at DESC, id DESC`,
+        [organizerId, status ?? null]
+    );
+    return result.rows;
 }
 
-export function countTotals(trips) {
-    return {
-        published_trips: trips.length,
-        reservations: trips.reduce((sum, t) => sum + t.reservations.length, 0),
-        spots_left: trips.reduce((sum, t) => sum + t.spots_left, 0)
-    };
+// how many drafts in each tab of My drafts
+export async function countDrafts(organizerId) {
+    const result = await pool.query(
+        `SELECT COUNT(*)::int AS all,
+                COUNT(*) FILTER (WHERE status = 'needs_info')::int AS needs_info,
+                COUNT(*) FILTER (WHERE status = 'ready')::int AS ready
+         FROM trip_drafts
+         WHERE organizer_id = $1`,
+        [organizerId]
+    );
+    return result.rows[0];
+}
+
+export async function createDraft({ organizerId, prompt, title }) {
+    const result = await pool.query(
+        `INSERT INTO trip_drafts (organizer_id, prompt, title)
+         VALUES ($1, $2, $3)
+         RETURNING ${COLUMNS}`,
+        [organizerId, prompt, title]
+    );
+    return result.rows[0];
 }
