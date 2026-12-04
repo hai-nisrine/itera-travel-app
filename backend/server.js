@@ -17,8 +17,14 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 8000;
 
-app.use(cors());
+// Locally any origin is fine. On the host, set CORS_ORIGIN to the frontend's address
+// (comma-separate several), e.g. https://itera.vercel.app
+const allowed = process.env.CORS_ORIGIN?.split(',').map((o) => o.trim()).filter(Boolean);
+app.use(cors(allowed?.length ? { origin: allowed } : undefined));
 app.use(express.json());
+
+// the host pings this to check the server is up (no database needed)
+app.get('/health', (req, res) => res.json({ ok: true }));
 
 //api prefix marks these as backend endpoints, not frontend pages
 app.use('/api/accessibility', accessibilityRoutes);
