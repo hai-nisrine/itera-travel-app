@@ -1,5 +1,5 @@
 ﻿import LogoutButton from './LogoutButton.jsx'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import logo from '../assets/itera-logo.png'
 import { DashboardIcon, PenIcon, SearchIcon, FileIcon, PanelIcon } from './Icons.jsx'
@@ -17,7 +17,9 @@ function NavItem({ to, icon: Icon, children }) {
   return (
     <li>
       {to ? (
-        <NavLink to={to} className="side-link" title={children}>
+        // NavLink adds aria-current="page" to the page you're on.
+        // aria-label keeps the name when the sidebar is collapsed and the text is hidden.
+        <NavLink to={to} className="side-link" title={children} aria-label={children}>
           <Icon />
           <span className="side-text">{children}</span>
         </NavLink>
@@ -88,8 +90,10 @@ export default function OrganizerSidebar({ drafts, open, onToggle }) {
           {drafts.length ? (
             <ul className="side-list" aria-labelledby="chats-heading">
               {drafts.map((d) => (
-                <li key={d.id} className="chat-item" title={d.prompt}>
-                  {d.title}
+                <li key={d.id}>
+                  <Link to={`/organizer/drafts/${d.id}`} className="chat-item" title={d.prompt}>
+                    {d.title}
+                  </Link>
                 </li>
               ))}
             </ul>
