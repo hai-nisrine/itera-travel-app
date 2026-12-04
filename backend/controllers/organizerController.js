@@ -1,14 +1,25 @@
-import { listDrafts, createDraft } from '../models/draftModel.js';
+import { listDrafts, countDrafts, createDraft } from '../models/draftModel.js';
 import { validatePrompt, makeTitle } from '../utils/draftValidation.js';
 import { getOrganizerAccount, updateOrganizerAccount } from '../models/organizerModel.js';
 import { getOrganizerTrips, countTotals } from '../models/dashboardModel.js';
 import { validateOrganizerProfile } from '../validators/organizerProfileValidator.js';
 
-// GET /api/organizer/drafts
+const DRAFT_STATUSES = ['needs_info', 'ready'];
+
+// GET /api/organizer/drafts            all drafts (also used for the Chats list in the sidebar)
+// GET /api/organizer/drafts?status=ready   only one tab of My drafts
 export async function getDrafts(req, res) {
+    const { status } = req.query;
+    if (status !== undefined && !DRAFT_STATUSES.includes(status)) {
+        return res.status(400).json({ error: 'Status must be needs_info or ready.' });
+    }
+
     try {
-        const drafts = await listDrafts(req.userId);
-        res.status(200).json({ drafts });
+        const [drafts, counts] = await Promise.all([
+            listDrafts(req.userId, status),
+            countDrafts(req.userId)
+        ]);
+        res.status(200).json({ drafts, counts });
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Something went wrong loading your drafts.' });

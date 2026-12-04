@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { formatRange } from '../utils/dates.js'
 
 const reservedOn = (iso) =>
-  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
-function Chevron({ open }) {
+function Chevron() {
   return (
     <svg
+      className="od-chevron"
       width="16"
       height="16"
       viewBox="0 0 24 24"
@@ -16,7 +17,7 @@ function Chevron({ open }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}
+      focusable="false"
     >
       <path d="M6 9l6 6 6-6" />
     </svg>
@@ -24,6 +25,7 @@ function Chevron({ open }) {
 }
 
 // One published trip. Starts closed and opens to the "Who reserved" table.
+// On phones the table turns into one labeled card per traveler (see Dashboard.css).
 export default function TripReservations({ trip }) {
   const [open, setOpen] = useState(false)
   const panelId = `who-reserved-${trip.id}`
@@ -32,14 +34,15 @@ export default function TripReservations({ trip }) {
   return (
     <li className="od-trip">
       <div className="od-trip-row">
-        <div className="od-trip-thumb">
+        {/* decorative: the trip title next to it already names the trip */}
+        <div className="od-trip-thumb" aria-hidden="true">
           {trip.image_url ? <img src={trip.image_url} alt="" /> : <span>{trip.destination[0]}</span>}
         </div>
 
         <div className="od-trip-info">
           <h3>{trip.title}</h3>
           <p>
-            {formatRange(trip.start_date, trip.end_date)} · {Number(trip.price_mad).toLocaleString()} MAD / person
+            {formatRange(trip.start_date, trip.end_date)}, {Number(trip.price_mad).toLocaleString()} MAD per person
           </p>
           <p className="od-spots">
             <span className="od-bar" aria-hidden="true">
@@ -57,51 +60,67 @@ export default function TripReservations({ trip }) {
           onClick={() => setOpen((o) => !o)}
         >
           Who reserved ({count})
-          <Chevron open={open} />
+          {/* the trip title makes each button's name unique for screen readers */}
+          <span className="visually-hidden">: {trip.title}</span>
+          <Chevron />
         </button>
       </div>
 
-      {open && (
-        <div id={panelId} className="od-who">
-          {count === 0 ? (
-            <p className="od-muted">No reservations yet. Travelers who reserve this trip will show up here.</p>
-          ) : (
-            <table>
-              <caption className="visually-hidden">Travelers who reserved {trip.title}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Traveler</th>
-                  <th scope="col">Seats</th>
-                  <th scope="col">Needs</th>
-                  <th scope="col">Note</th>
-                  <th scope="col">Reserved</th>
-                </tr>
-              </thead>
-              <tbody>
-                {trip.reservations.map((r) => (
-                  <tr key={r.id}>
-                    <td>
-                      <strong>{r.name}</strong>
-                      <a href={`mailto:${r.email}`}>{r.email}</a>
-                      <a href={`tel:${r.phone.replace(/\s/g, '')}`}>{r.phone}</a>
-                    </td>
-                    <td>{r.seats}</td>
-                    <td>
+      <div id={panelId} className="od-who" hidden={!open}>
+        {count === 0 ? (
+          <p className="od-muted">No reservations yet. Travelers who reserve this trip will show up here.</p>
+        ) : (
+          <table>
+            <caption className="visually-hidden">Travelers who reserved {trip.title}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Traveler</th>
+                <th scope="col">Seats</th>
+                <th scope="col">Needs</th>
+                <th scope="col">Note</th>
+                <th scope="col">Status</th>
+                <th scope="col">Reserved on</th>
+              </tr>
+            </thead>
+            <tbody>
+              {trip.reservations.map((r) => (
+                <tr key={r.id}>
+                  <th scope="row" data-label="Traveler">
+                    <strong>{r.name}</strong>
+                    <a href={`mailto:${r.email}`}>
+                      <span className="visually-hidden">Email </span>
+                      {r.email}
+                    </a>
+                    {r.phone && (
+                      <a href={`tel:${r.phone.replace(/\s/g, '')}`}>
+                        <span className="visually-hidden">Call </span>
+                        {r.phone}
+                      </a>
+                    )}
+                  </th>
+                  <td data-label="Seats">{r.seats}</td>
+                  <td data-label="Needs">
+                    {r.needs.length ? (
                       <ul className="od-needs">
                         {r.needs.map((n) => (
                           <li key={n}>{n}</li>
                         ))}
                       </ul>
-                    </td>
-                    <td className="od-note">{r.note || <span className="od-muted">None</span>}</td>
-                    <td>{reservedOn(r.reserved_at)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-      )}
+                    ) : (
+                      <span className="od-muted">None listed</span>
+                    )}
+                  </td>
+                  <td data-label="Note" className="od-note">
+                    {r.note || <span className="od-muted">None</span>}
+                  </td>
+                  <td data-label="Status">Reserved</td>
+                  <td data-label="Reserved on">{reservedOn(r.reserved_at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
     </li>
   )
 }

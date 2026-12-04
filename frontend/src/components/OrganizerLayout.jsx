@@ -1,14 +1,20 @@
 import { useState } from 'react'
 import OrganizerSidebar from './OrganizerSidebar.jsx'
+import './OrganizerLayout.css'
 
 const KEY = 'itera.sidebarOpen'
 
+// starts closed on phones, so the open sidebar doesn't cover the page
+const isPhone = () => window.matchMedia('(max-width: 820px)').matches
+
 function readOpen() {
   try {
-    return localStorage.getItem(KEY) !== 'false'
+    const saved = localStorage.getItem(KEY)
+    if (saved !== null && !isPhone()) return saved !== 'false'
   } catch {
-    return true
+    /* storage blocked: fall through */
   }
+  return !isPhone()
 }
 
 export default function OrganizerLayout({ drafts = [], children }) {
@@ -27,8 +33,14 @@ export default function OrganizerLayout({ drafts = [], children }) {
 
   return (
     <div className={'org-layout' + (open ? '' : ' sidebar-collapsed')}>
+      {/* first thing Tab reaches: jumps over the sidebar straight to the page */}
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <OrganizerSidebar drafts={drafts} open={open} onToggle={toggle} />
-      <main className="org-main">{children}</main>
+      <main id="main-content" className="org-main" tabIndex={-1}>
+        {children}
+      </main>
     </div>
   )
 }
