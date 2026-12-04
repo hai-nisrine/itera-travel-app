@@ -4,11 +4,12 @@ import AgencyProfile from '../../components/AgencyProfile.jsx'
 import TripReservations from '../../components/TripReservations.jsx'
 import Toast from '../../components/Toast.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
+import usePageHeading from '../../hooks/usePageHeading.js'
 import { getDashboard, getAgency, getDrafts } from '../../api/organizer.js'
-import { withMockReservations } from '../../mocks/organizerDashboard.js'
 import './Dashboard.css'
 
 export default function OrganizerDashboard() {
+  const headingRef = usePageHeading('Dashboard')
   const { user, updateUser } = useAuth()
   const firstName = user?.name?.split(' ')[0] || 'there'
 
@@ -25,7 +26,7 @@ export default function OrganizerDashboard() {
         setError(dash.error || me.error || "Your dashboard couldn't load. Try again.")
         return
       }
-      setData(withMockReservations(dash.data))
+      setData(dash.data)
       setAgency(me.data)
       if (dr.ok) setDrafts(dr.data.drafts)
     })
@@ -52,12 +53,14 @@ export default function OrganizerDashboard() {
     <OrganizerLayout drafts={drafts}>
       <div className="od">
         <header className="od-head">
-          <h1>Dashboard</h1>
+          <h1 ref={headingRef} tabIndex={-1}>
+            Dashboard
+          </h1>
           <p>Welcome back, {firstName}. Here's how your published trips are doing.</p>
         </header>
 
         {error && <p className="od-error" role="alert">{error}</p>}
-        {!error && !data && <p className="od-muted" aria-live="polite">Loading your dashboard…</p>}
+        {!error && !data && <p className="od-muted">Loading your dashboard…</p>}
 
         {data && agency && (
           <>
@@ -75,12 +78,6 @@ export default function OrganizerDashboard() {
                 <dd>{data.totals.spots_left}</dd>
               </div>
             </dl>
-
-            {data.isSample && (
-              <p className="od-sample">
-                Reservations shown are sample data until reserving goes live.
-              </p>
-            )}
 
             <div className="od-grid">
               <section className="od-card" aria-labelledby="trips-heading">
