@@ -78,7 +78,7 @@ export default function OrganizerSidebar({ drafts, open, onToggle }) {
         <ul className="side-list">
           <NavItem to="/organizer/new" icon={PenIcon}>New draft</NavItem>
           <NavItem icon={SearchIcon}>Search</NavItem>
-          <NavItem icon={FileIcon}>My drafts</NavItem>
+          <NavItem to="/organizer/drafts" icon={FileIcon}>My drafts</NavItem>
         </ul>
 
         <hr className="side-sep" />
