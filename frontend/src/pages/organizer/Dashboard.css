@@ -1,6 +1,13 @@
 /* Organizer dashboard. Uses the colors from styles.css (--ink, --line, --orange, --purple...). */
 
 .od {
+  /* darker versions of the shared colors, so small text passes 4.5:1
+     and input edges pass 3:1 */
+  --ink-soft: #675f75;
+  --control-line: #8c8499;
+  --button-orange: #be5737;
+  --button-orange-hover: #a84a2d;
+
   width: 100%;
   max-width: 1180px;
   padding: 40px 0 56px;
@@ -42,12 +49,6 @@
   margin: 4px 0 0;
   font: 700 30px 'Poppins', sans-serif;
   color: var(--ink);
-}
-
-.od-sample {
-  margin: 12px 0 0;
-  color: var(--ink-soft);
-  font-size: 13px;
 }
 
 /* two columns whose headings line up */
@@ -122,7 +123,7 @@
   display: grid;
   place-items: center;
   font-weight: 700;
-  color: var(--orange-dark);
+  color: #9a4426;
 }
 
 .od-trip-thumb img {
@@ -139,9 +140,7 @@
 .od-trip-info h3 {
   margin: 0;
   font-size: 15px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .od-trip-info p {
@@ -152,6 +151,7 @@
 
 .od-spots {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
@@ -176,7 +176,7 @@
   align-items: center;
   gap: 6px;
   padding: 8px 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 30px;
   background: var(--panel);
   color: var(--ink);
@@ -186,8 +186,21 @@
 
 .od-toggle:hover,
 .od-toggle[aria-expanded='true'] {
-  border-color: var(--purple-line);
   background: var(--purple-tint);
+}
+
+.od-chevron {
+  transition: transform 0.15s;
+}
+
+.od-toggle[aria-expanded='true'] .od-chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .od-chevron {
+    transition: none;
+  }
 }
 
 /* Who reserved table */
@@ -203,7 +216,7 @@
   font-size: 13px;
 }
 
-.od-who th {
+.od-who thead th {
   text-align: left;
   color: var(--ink-soft);
   font-weight: 500;
@@ -211,28 +224,33 @@
   border-bottom: 1px solid var(--line);
 }
 
+.od-who tbody th,
 .od-who td {
   vertical-align: top;
+  text-align: left;
+  font-weight: 400;
   padding: 10px 10px 10px 0;
   border-bottom: 1px solid var(--line);
 }
 
+.od-who tr:last-child th,
 .od-who tr:last-child td {
   border-bottom: 0;
 }
 
-.od-who td strong {
+.od-who tbody th strong {
   display: block;
   font-size: 14px;
 }
 
-.od-who td a {
+.od-who tbody th a {
   display: block;
+  white-space: nowrap;
   color: var(--ink-soft);
   text-decoration: none;
 }
 
-.od-who td a:hover {
+.od-who tbody th a:hover {
   text-decoration: underline;
 }
 
@@ -251,7 +269,6 @@
   border-radius: 20px;
   padding: 3px 9px;
   font-size: 12px;
-  white-space: nowrap;
 }
 
 .od-note {
@@ -287,7 +304,7 @@
 .od-btn {
   margin-top: 18px;
   padding: 9px 18px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 30px;
   background: var(--panel);
   color: var(--ink);
@@ -296,17 +313,21 @@
 }
 
 .od-btn:hover {
-  border-color: var(--ink-soft);
+  border-color: var(--ink);
 }
 
 .od-btn.primary {
-  background: var(--orange);
-  border-color: var(--orange);
+  background: var(--button-orange);
+  border-color: var(--button-orange);
   color: white;
   font-weight: 600;
 }
 
-.od-btn:disabled {
+.od-btn.primary:hover {
+  background: var(--button-orange-hover);
+}
+
+.od-btn[aria-disabled='true'] {
   opacity: 0.6;
   cursor: wait;
 }
@@ -326,7 +347,7 @@
 .od-field input {
   width: 100%;
   padding: 9px 11px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 10px;
   font: inherit;
   font-size: 14px;
@@ -334,12 +355,23 @@
 
 .od-field input:focus {
   outline: none;
-  border-color: var(--orange);
-  box-shadow: 0 0 0 3px var(--orange-tint);
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px var(--purple-tint);
+}
+
+.od-field input[aria-invalid='true'] {
+  border-color: #a42121;
+}
+
+.od-field-error {
+  margin: 5px 0 0;
+  color: #a42121;
+  font-size: 13px;
 }
 
 .od-form-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
 }
@@ -366,5 +398,48 @@
 
   .od-trip-row {
     flex-wrap: wrap;
+  }
+
+  /* Who reserved: one card per traveler, each value with its column name in front */
+  .od-who table,
+  .od-who tbody,
+  .od-who tr,
+  .od-who tbody th,
+  .od-who td {
+    display: block;
+  }
+
+  .od-who thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .od-who tr {
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+
+  .od-who tbody th,
+  .od-who td,
+  .od-who tr:last-child th,
+  .od-who tr:last-child td {
+    padding: 4px 0;
+    border-bottom: 0;
+  }
+
+  .od-who td::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--ink-soft);
+    font-size: 12px;
+  }
+
+  .od-note {
+    max-width: none;
   }
 }
