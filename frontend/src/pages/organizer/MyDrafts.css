@@ -1,0 +1,321 @@
+/* My drafts. Uses the colors from styles.css (--ink, --line, --orange, --purple...). */
+
+.md {
+  width: 100%;
+  max-width: 1180px;
+  padding: 40px 0 56px;
+}
+
+.md-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.md-head h1 {
+  margin: 0;
+  font-size: 30px;
+}
+
+.md-head p {
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.md-new {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 30px;
+  background: var(--orange);
+  color: #fff;
+  font: 600 14px 'Inter', sans-serif;
+  text-decoration: none;
+}
+
+.md-new:hover {
+  background: var(--orange-dark);
+}
+
+.md-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 28px 0 16px;
+}
+
+.md-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 30px;
+}
+
+.md-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 30px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: 500 14px 'Inter', sans-serif;
+  cursor: pointer;
+}
+
+.md-tabs button:hover {
+  color: var(--ink);
+}
+
+.md-tabs button.on {
+  background: var(--purple-tint);
+  color: var(--purple);
+}
+
+.md-count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 12px;
+  background: rgba(36, 30, 46, 0.07);
+  font-size: 12px;
+  text-align: center;
+}
+
+.md-tabs button.on .md-count {
+  background: var(--panel);
+}
+
+.md-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 280px;
+  padding: 0 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  color: var(--ink-soft);
+}
+
+.md-search:focus-within {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px var(--orange-tint);
+}
+
+.md-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+/* list */
+
+.md-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.md-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 190px 130px auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--line);
+}
+
+.md-row:first-child {
+  border-top: 0;
+}
+
+.md-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--orange-tint);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: var(--orange-dark);
+}
+
+.md-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.md-info h3 {
+  margin: 0;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.md-info p {
+  margin: 3px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.md-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.md-badge {
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.md-badge.needs {
+  background: var(--orange-tint);
+  color: var(--orange-dark);
+}
+
+.md-badge.ready {
+  background: #e3f3ea;
+  color: #1f6b43;
+}
+
+.md-missing {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.md-edited {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.md-open {
+  justify-self: end;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background: var(--panel);
+  color: var(--ink);
+  font: 500 13px 'Inter', sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.md-open:hover {
+  border-color: var(--ink-soft);
+}
+
+.md-open.primary {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #fff;
+}
+
+.md-muted {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.md-error {
+  margin: 0;
+  color: #a42121;
+  font-size: 14px;
+}
+
+.md-empty {
+  padding: 40px 24px;
+  background: var(--panel);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.md-empty h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.md-empty p {
+  margin: 6px 0 18px;
+  color: var(--ink-soft);
+}
+
+.md :focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1000px) {
+  .md-row {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+  }
+
+  .md-status {
+    grid-column: 2;
+  }
+
+  .md-edited {
+    display: none;
+  }
+
+  .md-open {
+    grid-row: 1;
+    grid-column: 3;
+  }
+}
+
+@media (max-width: 640px) {
+  .md-head {
+    flex-direction: column;
+  }
+
+  .md-tabs {
+    flex-wrap: wrap;
+    border-radius: 18px;
+  }
+
+  .md-search {
+    width: 100%;
+  }
+
+  .md-row {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 10px 12px;
+  }
+
+  .md-thumb {
+    width: 48px;
+    height: 48px;
+  }
+
+  .md-status,
+  .md-open {
+    grid-column: 2;
+    grid-row: auto;
+    justify-self: start;
+  }
+}
