@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateSignup, NEEDS } from '../validators/signupValidator.js';
 
-const traveler = { role: 'traveler', name: 'Sara', email: ' Sara@Mail.com ', password: 'Passw0rd!' };
+const traveler = { role: 'traveler', name: 'Sara', email: ' Sara@Mail.com ', phone_number: '+212 6 12 34 56 78', password: 'Passw0rd!' };
 const agency = {
     role: 'organizer',
     agency_name: 'Atlas Trips',
@@ -47,4 +47,23 @@ test('valid organizer signup passes', () => {
 
 test('signup rejects fields longer than the database allows', () => {
     assert.ok(validateSignup({ ...agency, agency_name: 'x'.repeat(151) }).error);
+});
+
+test('signup rejects an email without a proper ending', () => {
+    assert.ok(validateSignup({ ...traveler, email: 'sara@mail' }).error);
+    assert.ok(validateSignup({ ...agency, email: 'manal@' }).error);
+});
+
+test('traveler signup needs a phone number', () => {
+    assert.ok(validateSignup({ ...traveler, phone_number: '' }).error);
+});
+
+test('signup rejects phone numbers with letters or too few digits', () => {
+    assert.ok(validateSignup({ ...traveler, phone_number: '06abc12345' }).error);
+    assert.ok(validateSignup({ ...agency, phone: '12345' }).error);
+});
+
+test('signup accepts Moroccan numbers with or without spaces', () => {
+    assert.equal(validateSignup({ ...traveler, phone_number: '0612345678' }).error, undefined);
+    assert.equal(validateSignup({ ...agency, phone: '+212 6 12 34 56 78' }).error, undefined);
 });
