@@ -8,6 +8,7 @@ import AccessibilityProfile from './pages/AccessibilityProfile.jsx'
 import NewDraft from './pages/organizer/NewDraft.jsx'
 import DraftChat from './pages/organizer/DraftChat.jsx'
 import OrganizerDashboard from './pages/organizer/Dashboard.jsx'
+import MyDrafts from './pages/organizer/MyDrafts.jsx'
 import Home from './pages/Home.jsx'
 import TripDetails from './pages/TripDetails.jsx'
 
@@ -46,6 +47,11 @@ function AppRoutes() {
       />
 
       <Route
+        path="/organizer/drafts"
+        element={<ProtectedRoute role="organizer"><MyDrafts /></ProtectedRoute>}
+      />
+
+      <Route
         path="/organizer/drafts/:id"
         element={<ProtectedRoute role="organizer"><DraftChat /></ProtectedRoute>}
       />
@@ -55,7 +61,6 @@ function AppRoutes() {
         element={<ProtectedRoute role="organizer"><OrganizerDashboard /></ProtectedRoute>}
       />
 
-            
       <Route path="/dashboard" element={<ProtectedRoute role="traveler"><TravelerDashboard /></ProtectedRoute>} />
       <Route path="*" element={<RootRedirect />} />
     </Routes>
