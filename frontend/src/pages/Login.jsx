@@ -34,11 +34,11 @@ export default function Login() {
 
           <div className="field">
             <label>Email</label>
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@email.com" />
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Enter your email" />
           </div>
           <div className="field">
             <label>Password</label>
-            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="your password" />
+            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" />
           </div>
 
           {error && <p className="error-text">{error}</p>}

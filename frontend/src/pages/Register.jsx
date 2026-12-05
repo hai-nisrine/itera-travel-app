@@ -6,6 +6,14 @@ import RoleToggle from '../components/RoleToggle.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import registerHero from '../assets/register-hero.jpg'
 
+// same rules as the backend (validators/signupValidator.js)
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/
+function isValidPhone(value) {
+  if (!/^\+?[0-9\s\-.()]+$/.test(value)) return false
+  const digits = value.replace(/\D/g, '')
+  return digits.length >= 8 && digits.length <= 15
+}
+
 const PASSWORD_RULES = [
   { key: 'length', label: 'At least 8 characters', test: (pw) => pw.length >= 8 },
   { key: 'upper', label: 'One uppercase letter', test: (pw) => /[A-Z]/.test(pw) },
@@ -25,12 +33,22 @@ export default function Register() {
   const [phone_number, setPhoneNumber] = useState('')
   const [password, setPassword] = useState('')
   const [passwordFocused, setPasswordFocused] = useState(false)
+  const [formError, setFormError] = useState('')
 
   const passwordChecks = PASSWORD_RULES.map((rule) => ({ ...rule, met: rule.test(password) }))
   const passwordValid = passwordChecks.every((rule) => rule.met)
 
   async function handleSubmit(e) {
     e.preventDefault()
+    setFormError('')
+    if (!EMAIL_PATTERN.test(email.trim())) {
+      setFormError('Enter a valid email address, like name@example.com.')
+      return
+    }
+    if (!isValidPhone(phone_number.trim())) {
+      setFormError('Enter a valid phone number, like +212 6 12 34 56 78.')
+      return
+    }
     if (!passwordValid) {
       setPasswordFocused(true)
       return
@@ -46,6 +64,7 @@ export default function Register() {
 
   function switchRole(next) {
     clearError()
+    setFormError('')
     setParams(next === 'organizer' ? { role: 'agency' } : {}, { replace: true })
   }
 
@@ -61,26 +80,34 @@ export default function Register() {
           {isAgency && (
             <div className="field">
               <label>Agency name</label>
-              <input type="text" required value={agency_name} onChange={(e) => setAgencyName(e.target.value)} placeholder="Atlas Horizons" />
+              <input type="text" required value={agency_name} onChange={(e) => setAgencyName(e.target.value)} placeholder="Enter your agency name" />
             </div>
           )}
           <div className="field">
             <label>{isAgency ? 'Your name' : 'Username'}</label>
-            <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder={isAgency ? 'Manal Bennani' : 'janedoe1997'} />
+            <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder={isAgency ? 'Enter your name' : 'Enter your username'} />
           </div>
           {isAgency && (
             <div className="field">
               <label>City</label>
-              <input type="text" required value={city} onChange={(e) => setCity(e.target.value)} placeholder="Marrakech" />
+              <input type="text" required value={city} onChange={(e) => setCity(e.target.value)} placeholder="Enter your city" />
             </div>
           )}
           <div className="field">
             <label>{isAgency ? 'Work email' : 'Email'}</label>
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={isAgency ? 'you@agency.ma' : 'you@email.com'} />
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={isAgency ? 'Enter your work email' : 'Enter your email'} />
           </div>
           <div className="field">
             <label>Phone number</label>
-            <input type="tel" required={isAgency} value={phone_number} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="+212 6 12 34 56 78" />
+            <input
+              type="tel"
+              inputMode="tel"
+              required
+              maxLength={20}
+              value={phone_number}
+              onChange={(e) => setPhoneNumber(e.target.value.replace(/[^0-9+\s\-.()]/g, ''))}
+              placeholder="Enter your phone number"
+            />
           </div>
           <div className="field">
             <label>Password</label>
@@ -90,7 +117,7 @@ export default function Register() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onFocus={() => setPasswordFocused(true)}
-              placeholder="Create a secure password"
+              placeholder="Enter a password"
             />
             {(passwordFocused || password.length > 0) && (
               <ul className="password-requirements">
@@ -108,7 +135,7 @@ export default function Register() {
             )}
           </div>
 
-          {error && <p className="error-text">{error}</p>}
+          {(formError || error) && <p className="error-text" role="alert">{formError || error}</p>}
 
           <button className="btn-primary" type="submit" disabled={loading}>
             {loading ? 'Creating…' : 'Create account'}
