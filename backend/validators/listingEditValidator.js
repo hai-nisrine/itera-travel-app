@@ -1,10 +1,14 @@
 // Checks fields the organizer edits by hand in the listing preview (PATCH /api/organizer/drafts/:id).
 // Returns { error } or { changes } with clean values. Empty text means "clear this field".
 
-import { ACCESSIBILITY_FIELDS, ACTIVITIES, isValidDate } from '../services/listingAgent.js';
+import { ACCESSIBILITY_FIELDS, ACTIVITIES, LIMITS, TEXT_LIMITS, isValidDate } from '../services/listingAgent.js';
 
-const TEXT = { title: 150, description: 2000, destination: 100, departure_city: 100, accessibility_notes: 1000 };
-const WHOLE = { duration_days: [1, 60, 'Number of days'], group_size: [1, 200, 'Group size'] };
+// same limits as the AI's listings (services/listingAgent.js)
+const TEXT = TEXT_LIMITS;
+const WHOLE = {
+    duration_days: [LIMITS.duration_days.min, LIMITS.duration_days.max, 'Number of days'],
+    group_size: [LIMITS.group_size.min, LIMITS.group_size.max, 'Group size']
+};
 const LABELS = {
     title: 'Title', description: 'Description', destination: 'Destination', departure_city: 'Departure city',
     accessibility_notes: 'Accessibility notes'
@@ -30,7 +34,9 @@ export function validateListingEdit(body = {}) {
         } else if (key === 'price_mad') {
             if (value === null || value === '') { changes[key] = null; continue; }
             const n = Number(value);
-            if (!Number.isFinite(n) || n <= 0 || n > 1000000) return { error: 'Price must be more than 0 and at most 1,000,000 MAD.' };
+            const { min, max } = LIMITS.price_mad;
+            if (!Number.isFinite(n) || n < min || n > max)
+                return { error: `Price must be from ${min} to ${max.toLocaleString('en-US')} MAD.` };
             changes[key] = Math.round(n * 100) / 100;
         } else if (key === 'start_date') {
             if (value === null || value === '') { changes[key] = null; continue; }

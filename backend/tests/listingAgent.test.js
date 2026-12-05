@@ -46,6 +46,33 @@ test('a past start date is a problem, not a missing field', () => {
     assert.equal(problems[0].field, 'start_date');
 });
 
+test('values outside the limits are problems, so the listing can\'t be published', () => {
+    for (const bad of [{ group_size: 1000 }, { group_size: 0 }, { duration_days: 90 }, { price_mad: 2000000 }, { price_mad: 0.5 }]) {
+        const { isComplete, problems } = validateListing({ ...complete(), ...bad }, TODAY);
+        assert.equal(isComplete, false, JSON.stringify(bad));
+        assert.equal(problems[0].field, Object.keys(bad)[0]);
+    }
+});
+
+test('a group of 1000 is not kept: the group size goes back to missing and Itera explains the limit', async () => {
+    const big = async () => ({ data: { off_topic: false, listing: { ...complete(), group_size: 1000 }, suggestions: [], questions: [] } });
+    const result = await createListing([{ role: 'user', content: 'make it 1000 people' }], { llm: big, today: TODAY });
+    assert.equal(result.status, 'needs_info');
+    assert.equal(result.listing.group_size, null);
+    assert.deepEqual(result.missing, ['group_size']);
+    assert.match(result.questions[0].question, /from 1 to 200 travelers, so I couldn't use 1,000/);
+});
+
+test('the reply is split into short blocks with a numbered list', async () => {
+    const result = await createListing(
+        [{ role: 'user', content: 'desert trip fes to merzouga, 3 days, 10 people, wheelchair ok. Day 1 camp. Day 2 dunes. Day 3 back to Fes' }],
+        { provider: 'mock', today: TODAY }
+    );
+    const blocks = result.reply.split('\n\n');
+    assert.equal(blocks[0], 'I drafted the listing on the right.');
+    assert.match(blocks[2], /^1\. .+\n2\. /);
+});
+
 test('unknown accessibility counts as missing, and all "no" is a problem', () => {
     const unknown = complete();
     unknown.accessibility.wheelchair_mobility_accessible = 'unknown';
@@ -140,6 +167,8 @@ test('hand edits accept clean values and clear empty ones', () => {
 test('hand edits reject bad dates, numbers, activities and unknown fields', () => {
     assert.ok(validateListingEdit({ start_date: '2026-02-31' }).error);
     assert.ok(validateListingEdit({ group_size: 2.5 }).error);
+    assert.ok(validateListingEdit({ group_size: 201 }).error);
+    assert.ok(validateListingEdit({ price_mad: 0.5 }).error);
     assert.ok(validateListingEdit({ activities: ['skydiving'] }).error);
     assert.ok(validateListingEdit({ status: 'published' }).error);
 });
