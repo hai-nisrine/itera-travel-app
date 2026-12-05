@@ -80,22 +80,22 @@ export default function Register() {
           {isAgency && (
             <div className="field">
               <label>Agency name</label>
-              <input type="text" required value={agency_name} onChange={(e) => setAgencyName(e.target.value)} placeholder="Atlas Horizons" />
+              <input type="text" required value={agency_name} onChange={(e) => setAgencyName(e.target.value)} placeholder="Enter your agency name" />
             </div>
           )}
           <div className="field">
             <label>{isAgency ? 'Your name' : 'Username'}</label>
-            <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder={isAgency ? 'Jane Doe' : 'janedoe1997'} />
+            <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder={isAgency ? 'Enter your name' : 'Enter your username'} />
           </div>
           {isAgency && (
             <div className="field">
               <label>City</label>
-              <input type="text" required value={city} onChange={(e) => setCity(e.target.value)} placeholder="Marrakech" />
+              <input type="text" required value={city} onChange={(e) => setCity(e.target.value)} placeholder="Enter your city" />
             </div>
           )}
           <div className="field">
             <label>{isAgency ? 'Work email' : 'Email'}</label>
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={isAgency ? 'you@agency.ma' : 'you@email.com'} />
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={isAgency ? 'Enter your work email' : 'Enter your email'} />
           </div>
           <div className="field">
             <label>Phone number</label>
@@ -106,7 +106,7 @@ export default function Register() {
               maxLength={20}
               value={phone_number}
               onChange={(e) => setPhoneNumber(e.target.value.replace(/[^0-9+\s\-.()]/g, ''))}
-              placeholder="+212 6 12 34 56 78"
+              placeholder="Enter your phone number"
             />
           </div>
           <div className="field">
@@ -117,7 +117,7 @@ export default function Register() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onFocus={() => setPasswordFocused(true)}
-              placeholder="Create a secure password"
+              placeholder="Enter a password"
             />
             {(passwordFocused || password.length > 0) && (
               <ul className="password-requirements">
