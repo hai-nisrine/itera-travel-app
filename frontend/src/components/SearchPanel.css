@@ -1,0 +1,122 @@
+/* Search chats: a box over the page, like the sprint 3 mockup */
+.chatsearch-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 12vh 16px 16px;
+  background: rgba(36, 30, 46, .32);
+}
+
+.chatsearch-panel {
+  width: 100%;
+  max-width: 560px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 24px 60px -20px rgba(36, 30, 46, .45);
+  overflow: hidden;
+}
+
+.chatsearch-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+
+.chatsearch-field input {
+  flex: 1;
+  border: none;
+  padding: 4px 0;
+  font-size: 15px;
+  background: transparent;
+}
+
+.chatsearch-field input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.chatsearch-panel:focus-within {
+  border-color: var(--purple-line);
+  box-shadow: 0 0 0 3px var(--purple-tint), 0 24px 60px -20px rgba(36, 30, 46, .45);
+}
+
+.chatsearch-esc {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--cream);
+  color: var(--ink-soft);
+  font: 500 12px 'Inter', sans-serif;
+  cursor: pointer;
+}
+
+.chatsearch-esc:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+
+.chatsearch-count {
+  margin: 10px 16px 6px;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+
+.chatsearch-results {
+  list-style: none;
+  margin: 0;
+  padding: 0 8px 8px;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.chatsearch-result {
+  display: flex;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--purple);
+}
+
+.chatsearch-result.active {
+  background: var(--purple-tint);
+}
+
+.chatsearch-result svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.chatsearch-result-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.chatsearch-result-title {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.chatsearch-result-snippet {
+  color: #5E566C;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chatsearch-result mark {
+  background: var(--orange-tint);
+  color: var(--ink);
+  border-radius: 3px;
+  padding: 0 2px;
+}
