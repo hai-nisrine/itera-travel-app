@@ -1,15 +1,31 @@
 import pool from '../config/db.js';
 
-// The organizer's drafts, newest first (uses idx_trip_drafts_organizer)
-export async function listDrafts(organizerId) {
+// The organizer's drafts, newest first (uses idx_trip_drafts_organizer).
+// status: 'needs_info', 'ready' or 'published' for one tab of My drafts; nothing for every draft.
+// listing is included so My drafts can show the destination, the days and what's still missing.
+export async function listDrafts(organizerId, status) {
     const result = await pool.query(
-        `SELECT id, title, prompt, status, created_at, updated_at
+        `SELECT id, title, prompt, status, listing, created_at, updated_at
          FROM trip_drafts
-         WHERE organizer_id = $1
+         WHERE organizer_id = $1 AND ($2::text IS NULL OR status = $2)
          ORDER BY created_at DESC, id DESC`,
-        [organizerId]
+        [organizerId, status ?? null]
     );
     return result.rows;
+}
+
+// How many drafts are in each tab of My drafts
+export async function countDrafts(organizerId) {
+    const result = await pool.query(
+        `SELECT COUNT(*)::int AS all,
+                COUNT(*) FILTER (WHERE status = 'needs_info')::int AS needs_info,
+                COUNT(*) FILTER (WHERE status = 'ready')::int AS ready,
+                COUNT(*) FILTER (WHERE status = 'published')::int AS published
+         FROM trip_drafts
+         WHERE organizer_id = $1`,
+        [organizerId]
+    );
+    return result.rows[0];
 }
 
 export async function createDraft({ organizerId, prompt, title }, db = pool) {
