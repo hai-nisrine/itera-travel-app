@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { request } from '../api/client.js'
 import './TravelerProfilePanel.css'
 
@@ -24,16 +24,41 @@ export default function TravelerProfilePanel({ profile, onSaved }) {
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [invalidField, setInvalidField] = useState('')
+const formRef = useRef(null)
+const editButtonRef = useRef(null)
+const wasEditing = useRef(false)
+const editing = Boolean(draft)
+
+useEffect(() => {
+  if (editing) {
+    formRef.current?.elements.namedItem('display_name')?.focus()
+  } else if (wasEditing.current) {
+    editButtonRef.current?.focus()
+  }
+  wasEditing.current = editing
+}, [editing])
+
+useEffect(() => {
+  if (invalidField && error) {
+    formRef.current?.elements.namedItem(invalidField)?.focus()
+  }
+}, [invalidField, error])
 
   function edit() {
-    setDraft({ ...profile, needs: { ...profile.needs } })
-    setMessage('')
+    setInvalidField('')
     setError('')
+    setMessage('')
+    setDraft({ ...profile, needs: { ...profile.needs } })
   }
 
   function changeField(key, value) {
-    setDraft(current => ({ ...current, [key]: value }))
+  if (key === invalidField) {
+    setInvalidField('')
+    setError('')
   }
+  setDraft(current => ({ ...current, [key]: value }))
+}
 
   function changeNeed(key, checked) {
     setDraft(current => ({
@@ -42,9 +67,11 @@ export default function TravelerProfilePanel({ profile, onSaved }) {
     }))
   }
 
-  async function save(event) {
+    async function save(event) {
     event.preventDefault()
     if (saving) return
+
+    setInvalidField('')
     setSaving(true)
     setError('')
 
@@ -55,9 +82,20 @@ export default function TravelerProfilePanel({ profile, onSaved }) {
 
     setSaving(false)
     if (!result.ok) {
-      setError(result.error)
-      return
+  const message = result.error || 'Could not save your preferences. Please try again.'
+
+  if (result.status === 409) {
+    const mentionsUsername = /\buser\s*name\b/i.test(message)
+    const mentionsEmail = /\be-?mail\b/i.test(message)
+
+    if (mentionsUsername !== mentionsEmail) {
+      setInvalidField(mentionsUsername ? 'username' : 'email')
     }
+  }
+
+  setError(message)
+  return
+}
 
     onSaved(result.data.profile)
     setDraft(null)
@@ -72,7 +110,7 @@ export default function TravelerProfilePanel({ profile, onSaved }) {
       <h2 id="my-profile-heading">My profile</h2>
       <div className="traveler-profile-card">
         {draft ? (
-          <form onSubmit={save}>
+          <form ref={formRef} onSubmit={save}>
             <fieldset disabled={saving} className="profile-edit-fields">
               <legend className="profile-sr-only">Edit profile</legend>
 
@@ -80,6 +118,9 @@ export default function TravelerProfilePanel({ profile, onSaved }) {
                 <label key={key} className="profile-field">
                   {label}
                   <input
+                    name={key}
+                    aria-invalid={invalidField === key || undefined}
+aria-describedby={invalidField === key ? 'profile-save-error' : undefined}
                     type={type || 'text'}
                     value={draft[key] ?? ''}
                     maxLength={max}
@@ -113,7 +154,11 @@ export default function TravelerProfilePanel({ profile, onSaved }) {
                 />
               </label>
 
-              {error && <p role="alert">{error}</p>}
+              {error && (
+                <p id="profile-save-error" role={invalidField ? undefined : 'alert'}>
+                  {error}
+                </p>
+)}
 
               <div className="profile-actions">
                 <button type="button" onClick={() => setDraft(null)}>Cancel</button>
@@ -145,7 +190,9 @@ export default function TravelerProfilePanel({ profile, onSaved }) {
                 <dd>{profile.additional_info || 'Not set'}</dd>
               </div>
             </dl>
-            <button type="button" onClick={edit}>Edit profile</button>
+           <button ref={editButtonRef} type="button" onClick={edit}>
+  Edit profile
+</button>
           </>
         )}
         <div role="status">{message}</div>

@@ -1,6 +1,6 @@
 ﻿import { Button, Group, Modal, Text } from '@mantine/core'
 
-export default function CancelReservationDialog({ trip, onKeep, onConfirm, busy, error }) {
+export default function CancelReservationDialog({ trip, onKeep, onConfirm, busy, error, onClosed }) {
   return (
     <Modal
       opened={Boolean(trip)}
@@ -13,6 +13,8 @@ export default function CancelReservationDialog({ trip, onKeep, onConfirm, busy,
       closeOnEscape={!busy}
       closeOnClickOutside={!busy}
       aria-describedby="cancel-reservation-description"
+      returnFocus={false}
+      onExitTransitionEnd={onClosed}
     >
       {trip && (
         <>
