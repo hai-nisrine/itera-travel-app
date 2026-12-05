@@ -1,5 +1,5 @@
 ﻿import CancelReservationDialog from '../components/CancelReservationDialog.jsx'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { request } from '../api/client.js'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -50,7 +50,7 @@ function ReservationCard({ trip, past = false, onCancel, busy }) {
       {trip.image_url && <img src={trip.image_url} alt="" />}
       <div className="reservation-info">
         <span className="reservation-status">{status}</span>
-        <h3>{trip.title}</h3>
+        <h4>{trip.title}</h4>
         <p>{formatRange(trip.start_date, trip.end_date)} · {formatDuration(trip.start_date, trip.end_date)}</p>
         <p>{trip.seats} {trip.seats === 1 ? 'seat' : 'seats'} · {trip.agency_name}</p>
         <div>
@@ -69,7 +69,7 @@ function ReservationCard({ trip, past = false, onCancel, busy }) {
             className="reservation-cancel"
             disabled={busy}
             aria-label={`Cancel reservation for ${trip.title}`}
-            onClick={() => onCancel(trip)}
+            onClick={event => onCancel(trip, event.currentTarget)}
           >
             {busy ? 'Cancelling…' : 'Cancel reservation'}
           </button>
@@ -92,11 +92,21 @@ export default function TravelerDashboard() {
   const [tripToCancel, setTripToCancel] = useState(null)
   const [cancelError, setCancelError] = useState('')
 
-  function askToCancel(trip) {
-    setCancelError('')
-    setCancelMessage('')
-    setTripToCancel(trip)
-  }
+  const pageHeading = useRef(null)
+const reservationsHeading = useRef(null)
+const focusAfterDialog = useRef(null)
+
+useEffect(() => {
+  document.title = 'Traveler dashboard | Itera'
+  pageHeading.current?.focus()
+}, [])
+
+function askToCancel(trip, button) {
+  focusAfterDialog.current = button
+  setCancelError('')
+  setCancelMessage('')
+  setTripToCancel(trip)
+}
 
   async function handleCancel() {
     const trip = tripToCancel
@@ -115,7 +125,7 @@ export default function TravelerDashboard() {
       setCancelError(result.error)
       return
     }
-
+    focusAfterDialog.current = reservationsHeading.current
     setReservations(current => ({
       upcoming: current.upcoming.filter(item => item.id !== trip.id),
       past: [{ ...trip, status: 'cancelled' }, ...current.past.filter(item => item.id !== trip.id)],
@@ -146,14 +156,19 @@ export default function TravelerDashboard() {
     <div className="traveler-dashboard">
       <TravelerNav user={user} logout={logout} />
       <main className="dashboard-content">
-        <h1>Hi {profile?.display_name || profile?.username || user?.name}</h1>
+        <h1 ref={pageHeading} tabIndex={-1}>
+  <span className="profile-sr-only">Traveler dashboard. </span>
+  Hi {profile?.display_name || profile?.username || user?.name}
+</h1>
         <p>Your reservations and the details Itera uses to match you.</p>
 
         <div className="dashboard-columns">
           <section aria-labelledby="reservations-heading">
             <div role="status">{cancelMessage}</div>
             <div className="reservations-heading">
-              <h2 id="reservations-heading">My reservations</h2>
+             <h2 id="reservations-heading" ref={reservationsHeading} tabIndex={-1}>
+  My reservations
+</h2>
               {reservations && <span>{reservations.upcoming.length} upcoming</span>}
             </div>
 
@@ -162,6 +177,7 @@ export default function TravelerDashboard() {
 
             {reservations && (
               <>
+                <h3>Upcoming trips</h3>
                 {reservations.upcoming.length === 0 && <p>No upcoming reservations.</p>}
                 {reservations.upcoming.map(trip => <ReservationCard key={trip.id} trip={trip} onCancel={askToCancel} busy={cancellingId === trip.id} />)}
 
@@ -184,6 +200,7 @@ export default function TravelerDashboard() {
           busy={cancellingId !== null}
           error={cancelError}
           onKeep={() => setTripToCancel(null)}
+          onClosed={() => focusAfterDialog.current?.focus()}
           onConfirm={handleCancel}
         />
       </main>

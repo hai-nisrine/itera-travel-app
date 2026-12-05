@@ -12,7 +12,7 @@
 }
 .reservation-card img { width: 100px; height: 92px; object-fit: cover; border-radius: 10px; }
 .reservation-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.reservation-info h3 { margin: 5px 0; font-size: 1rem; }
+.reservation-info h4 { margin: 5px 0; font-size: 1rem; }
 .reservation-info p { margin: 4px 0; font-size: .87rem; }
 .reservation-status { font-size: .8rem; color: #235845; }
 .reservation-summary { display: grid; justify-items: end; gap: 4px; }
@@ -112,5 +112,42 @@ MIT License, Copyright (c) SteveBloX (SteveBloX)
     animation: none;
     transition: none;
     transform: none;
+  }
+}
+
+.traveler-dashboard :focus-visible {
+  outline: 3px solid #65399b;
+  outline-offset: 3px;
+}
+
+.traveler-dashboard .reservations-heading {
+  flex-wrap: wrap;
+}
+
+.traveler-dashboard .dashboard-columns > section,
+.traveler-dashboard .profile-field {
+  min-width: 0;
+}
+
+.traveler-dashboard .profile-chip,
+.traveler-dashboard .reservation-summary {
+  overflow-wrap: anywhere;
+}
+
+.traveler-dashboard .reservation-summary a,
+.traveler-dashboard .reservation-summary button,
+.traveler-dashboard .traveler-profile-card :is(input, textarea, button) {
+  border-color: #756b71;
+}
+
+@media (max-width: 480px) {
+  .traveler-dashboard .dashboard-columns,
+  .traveler-dashboard .reservation-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .traveler-dashboard .reservation-summary {
+    justify-content: flex-start;
   }
 }
