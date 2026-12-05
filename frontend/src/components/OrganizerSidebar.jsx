@@ -14,7 +14,7 @@ const initials = (name = '') =>
     .join('')
 
 // Pages that don't exist yet look like the others but aren't links
-function NavItem({ to, icon: Icon, onClick, active, children }) {
+function NavItem({ to, end, icon: Icon, onClick, active, children }) {
   return (
     <li>
       {onClick ? (
@@ -23,7 +23,9 @@ function NavItem({ to, icon: Icon, onClick, active, children }) {
           <span className="side-text">{children}</span>
         </button>
       ) : to ? (
-        <NavLink to={to} className="side-link" title={children}>
+        // NavLink adds aria-current="page" on the page you're on.
+        // aria-label keeps the name when the sidebar is collapsed and the text is hidden.
+        <NavLink to={to} end={end} className="side-link" title={children} aria-label={children}>
           <Icon />
           <span className="side-text">{children}</span>
         </NavLink>
@@ -85,7 +87,8 @@ export default function OrganizerSidebar({ drafts, open, onToggle, onSearch, sea
         <ul className="side-list">
           <NavItem to="/organizer/new" icon={PenIcon}>New draft</NavItem>
           <NavItem icon={SearchIcon} onClick={onSearch} active={searching}>Search</NavItem>
-          <NavItem icon={FileIcon}>My drafts</NavItem>
+          {/* end: only lights up on /organizer/drafts itself, not on a single draft's chat */}
+          <NavItem to="/organizer/drafts" end icon={FileIcon}>My drafts</NavItem>
         </ul>
 
         <hr className="side-sep" />

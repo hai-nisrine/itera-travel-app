@@ -1,7 +1,9 @@
 import { request } from './client.js'
 
 // All organizer calls go through request(): it adds the token and logs out on 401
-export const getDrafts = () => request('/api/organizer/drafts')
+// status: 'needs_info', 'ready' or 'published' for one tab of My drafts; nothing for every draft
+export const getDrafts = (status) =>
+  request(status ? `/api/organizer/drafts?status=${status}` : '/api/organizer/drafts')
 
 export const createDraft = (prompt) =>
   request('/api/organizer/drafts', { method: 'POST', body: { prompt } })
