@@ -13,10 +13,15 @@ const initials = (name = '') =>
     .join('')
 
 // Pages that don't exist yet look like the others but aren't links
-function NavItem({ to, icon: Icon, children }) {
+function NavItem({ to, icon: Icon, onClick, active, children }) {
   return (
     <li>
-      {to ? (
+      {onClick ? (
+        <button type="button" className={'side-link side-btn' + (active ? ' active' : '')} onClick={onClick} title={children}>
+          <Icon />
+          <span className="side-text">{children}</span>
+        </button>
+      ) : to ? (
         <NavLink to={to} className="side-link" title={children}>
           <Icon />
           <span className="side-text">{children}</span>
@@ -31,7 +36,7 @@ function NavItem({ to, icon: Icon, children }) {
   )
 }
 
-export default function OrganizerSidebar({ drafts, open, onToggle }) {
+export default function OrganizerSidebar({ drafts, open, onToggle, onSearch, searching }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
 
@@ -77,7 +82,7 @@ export default function OrganizerSidebar({ drafts, open, onToggle }) {
 
         <ul className="side-list">
           <NavItem to="/organizer/new" icon={PenIcon}>New draft</NavItem>
-          <NavItem icon={SearchIcon}>Search</NavItem>
+          <NavItem icon={SearchIcon} onClick={onSearch} active={searching}>Search</NavItem>
           <NavItem icon={FileIcon}>My drafts</NavItem>
         </ul>
 
@@ -88,8 +93,10 @@ export default function OrganizerSidebar({ drafts, open, onToggle }) {
           {drafts.length ? (
             <ul className="side-list" aria-labelledby="chats-heading">
               {drafts.map((d) => (
-                <li key={d.id} className="chat-item" title={d.prompt}>
-                  {d.title}
+                <li key={d.id}>
+                  <NavLink to={`/organizer/drafts/${d.id}`} className="chat-item" title={d.prompt}>
+                    {d.title}
+                  </NavLink>
                 </li>
               ))}
             </ul>

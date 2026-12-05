@@ -1,4 +1,5 @@
-﻿import pool from '../config/db.js';
+﻿
+import pool from '../config/db.js';
 import { NEEDS } from '../validators/signupValidator.js';
 
 export async function getTravelerProfile(req, res) {
