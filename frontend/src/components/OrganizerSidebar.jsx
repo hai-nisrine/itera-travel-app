@@ -3,6 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import logo from '../assets/itera-logo.png'
 import { DashboardIcon, PenIcon, SearchIcon, FileIcon, PanelIcon } from './Icons.jsx'
+import NotificationBell from './NotificationBell.jsx'
 
 const initials = (name = '') =>
   name
@@ -50,6 +51,7 @@ export default function OrganizerSidebar({ drafts, open, onToggle }) {
           <img src={logo} alt="" className="org-logo" />
           <span className="org-wordmark side-text">Itera</span>
         </div>
+        <NotificationBell key={user?.id} />
         <button
           type="button"
           className="icon-btn"
