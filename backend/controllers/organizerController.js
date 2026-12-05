@@ -1,16 +1,56 @@
 import { getOrganizerNotifications, markOrganizerNotificationsRead } from '../models/notificationModel.js';
-import { listDrafts, createDraft, addMessage } from '../models/draftModel.js';
+import { listDrafts, countDrafts, createDraft, addMessage } from '../models/draftModel.js';
+import { normalizeListing, validateListing } from '../services/listingAgent.js';
+import { destinationPhoto } from '../utils/destinationPhoto.js';
 import { runTurn, takeAiCall, aiErrorMessage } from './draftChatController.js';
 import { validatePrompt, makeTitle } from '../utils/draftValidation.js';
 import { getOrganizerAccount, updateOrganizerAccount } from '../models/organizerModel.js';
 import { getOrganizerTrips, countTotals } from '../models/dashboardModel.js';
 import { validateOrganizerProfile } from '../validators/organizerProfileValidator.js';
 
-// GET /api/organizer/drafts
+const DRAFT_STATUSES = ['needs_info', 'ready', 'published'];
+
+// Short names for "Missing: dates, price" on My drafts
+const MISSING_LABELS = {
+    destination: 'destination',
+    departure_city: 'departure city',
+    start_date: 'start date',
+    duration_days: 'number of days',
+    price_mad: 'price',
+    group_size: 'group size',
+    itinerary: 'daily plan',
+    accessibility: 'accessibility'
+};
+
+// One draft as the sidebar and My drafts need it (the full listing stays on the draft chat page)
+function draftSummary(d) {
+    const listing = normalizeListing(d.listing ?? {});
+    const missing = d.status === 'published' ? [] : validateListing(listing).missing;
+    return {
+        id: d.id,
+        title: d.title,
+        prompt: d.prompt,
+        status: d.status,
+        created_at: d.created_at,
+        updated_at: d.updated_at,
+        destination: listing.destination,
+        duration_days: listing.duration_days,
+        missing: missing.map((f) => MISSING_LABELS[f] ?? f),
+        photo: destinationPhoto(listing.destination)
+    };
+}
+
+// GET /api/organizer/drafts                every draft (the sidebar's Chats list uses this too)
+// GET /api/organizer/drafts?status=ready   one tab of My drafts
 export async function getDrafts(req, res) {
+    const { status } = req.query;
+    if (status !== undefined && !DRAFT_STATUSES.includes(status)) {
+        return res.status(400).json({ error: 'Status must be needs_info, ready or published.' });
+    }
+
     try {
-        const drafts = await listDrafts(req.userId);
-        res.status(200).json({ drafts });
+        const [drafts, counts] = await Promise.all([listDrafts(req.userId, status), countDrafts(req.userId)]);
+        res.status(200).json({ drafts: drafts.map(draftSummary), counts });
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Something went wrong loading your drafts.' });
@@ -105,6 +145,7 @@ export async function getDashboard(req, res) {
         res.status(500).json({ error: 'Something went wrong loading your dashboard.' });
     }
 }
+
 export async function getNotifications(req, res) {
     try {
         const result = await getOrganizerNotifications(req.userId);
@@ -114,8 +155,6 @@ export async function getNotifications(req, res) {
         return res.status(500).json({ error: 'Could not load your notifications.' });
     }
 }
-
-
 
 export async function markNotificationsRead(req, res) {
     try {
