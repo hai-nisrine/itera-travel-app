@@ -1,8 +1,13 @@
-import express from 'express';
+﻿import express from 'express';
 import { authenticate } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
-import { getDrafts, saveDraft, getMe, updateMe, getDashboard } from '../controllers/organizerController.js';
-import { getDraftChat, postMessage, patchDraft, publishDraft, searchChats } from '../controllers/draftChatController.js';
+import {
+  getDrafts, saveDraft, getMe, updateMe, getDashboard,
+  getNotifications, markNotificationsRead
+} from '../controllers/organizerController.js';
+import {
+  getDraftChat, postMessage, patchDraft, publishDraft, searchChats
+} from '../controllers/draftChatController.js';
 
 const router = express.Router();
 
@@ -19,5 +24,8 @@ router.get('/search', searchChats);
 router.get('/me', getMe);
 router.put('/me', updateMe);
 router.get('/dashboard', getDashboard);
+router.get('/notifications', getNotifications);
+router.post('/notifications/read', markNotificationsRead);
 
 export default router;
+

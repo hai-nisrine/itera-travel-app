@@ -118,16 +118,11 @@ export async function createReservation({ tripId, travelerId, seats }) {
             [seats, tripId]
         );
 
-        const notifTableRes = await client.query(
-            `SELECT to_regclass('public.notifications') AS table_name`
+                await client.query(
+            `INSERT INTO notifications (organizer_id, reservation_id)
+             VALUES ($1, $2)`,
+            [trip.organizer_id, insertRes.rows[0].id]
         );
-        if (notifTableRes.rows[0]?.table_name) {
-            await client.query(
-                `INSERT INTO notifications (organizer_id, reservation_id)
-                 VALUES ($1, $2)`,
-                [trip.organizer_id, insertRes.rows[0].id]
-            );
-        }
 
         await client.query('COMMIT');
 
