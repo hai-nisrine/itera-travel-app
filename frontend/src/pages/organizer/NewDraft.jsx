@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import OrganizerLayout from '../../components/OrganizerLayout.jsx'
 import SuggestionChips from '../../components/SuggestionChips.jsx'
 import DraftSteps from '../../components/DraftSteps.jsx'
@@ -12,6 +13,7 @@ const WARN_AT = 1800 // only show the counter when getting close
 
 export default function NewDraft() {
   const { user } = useAuth()
+  const navigate = useNavigate()
   const firstName = user?.name?.split(' ')[0] || 'there'
 
   const [drafts, setDrafts] = useState([])
@@ -47,10 +49,10 @@ export default function NewDraft() {
       setError(res.error)
       return
     }
-    setDrafts((list) => [res.data.draft, ...list])
-    setPrompt('')
-    setToast('Draft saved')
-    boxRef.current?.focus()
+    // the draft is saved and Itera has answered: continue in the draft chat
+    navigate(`/organizer/drafts/${res.data.draft.id}`, {
+      state: { justCreated: true, aiError: res.data.aiError },
+    })
   }
 
   // Enter sends, Shift+Enter adds a new line (like any chat app)
@@ -117,10 +119,12 @@ export default function NewDraft() {
           </p>
         )}
 
-        <p id="prompt-help" className={'composer-note' + (tooLong ? ' over' : '')}>
-          {trimmed.length >= WARN_AT
-            ? `${trimmed.length} / ${MAX} characters${tooLong ? ' (too long)' : ''}`
-            : 'Drafts stay private until you publish them.'}
+        <p id="prompt-help" className={'composer-note' + (tooLong ? ' over' : '')} aria-live="polite">
+          {saving
+            ? 'Itera is drafting your listing…'
+            : trimmed.length >= WARN_AT
+              ? `${trimmed.length} / ${MAX} characters${tooLong ? ' (too long)' : ''}`
+              : 'Drafts stay private until you publish them.'}
           <span className="visually-hidden"> Press Enter to draft, Shift plus Enter for a new line.</span>
         </p>
       </div>
