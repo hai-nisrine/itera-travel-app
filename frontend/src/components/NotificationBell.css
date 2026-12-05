@@ -1,0 +1,63 @@
+﻿.org-sidebar .org-top {
+  position: relative;
+}
+
+.org-sidebar .org-notifications {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.org-sidebar .org-notifications > button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+}
+
+.org-sidebar .org-notifications > button > span {
+  position: absolute;
+  top: -3px;
+  right: -5px;
+  min-width: 17px;
+  padding: 1px 4px;
+  border-radius: 999px;
+  background: #a84008;
+  color: white;
+  font: 700 11px/15px inherit;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 15px;
+  font-weight: 700;
+}
+
+.org-sidebar #org-notification-list:not([hidden]) {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  box-sizing: border-box;
+  max-height: 55vh;
+  overflow-y: auto;
+  padding: 16px;
+  border: 1px solid var(--border, #e5dfd6);
+  border-radius: 14px;
+  background: white;
+  color: var(--text, #241f29);
+  box-shadow: 0 8px 24px rgb(40 30 20 / 12%);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.org-sidebar #org-notification-list p {
+  margin: 6px 0;
+}
+
+.org-sidebar #org-notification-list article {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border, #e5dfd6);
+}

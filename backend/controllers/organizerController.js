@@ -1,3 +1,4 @@
+import { getOrganizerNotifications, markOrganizerNotificationsRead } from '../models/notificationModel.js';
 import { listDrafts, createDraft, addMessage } from '../models/draftModel.js';
 import { runTurn, takeAiCall, aiErrorMessage } from './draftChatController.js';
 import { validatePrompt, makeTitle } from '../utils/draftValidation.js';
@@ -102,5 +103,26 @@ export async function getDashboard(req, res) {
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Something went wrong loading your dashboard.' });
+    }
+}
+export async function getNotifications(req, res) {
+    try {
+        const result = await getOrganizerNotifications(req.userId);
+        return res.status(200).json(result);
+    } catch (err) {
+        console.error('Failed to load organizer notifications:', err);
+        return res.status(500).json({ error: 'Could not load your notifications.' });
+    }
+}
+
+
+
+export async function markNotificationsRead(req, res) {
+    try {
+        await markOrganizerNotificationsRead(req.userId);
+        return res.sendStatus(204);
+    } catch (err) {
+        console.error('Failed to mark notifications as read:', err);
+        return res.status(500).json({ error: 'Could not mark notifications as read.' });
     }
 }
