@@ -1024,3 +1024,32 @@ span.side-link { cursor: default; }
   .org-layout, .composer { transition: none; }
   .spinner { animation-duration: 2s; }
 }
+/* ---------- organizer sidebar: Search button and chat links (sprint 3) ---------- */
+.side-btn {
+  width: 100%;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.side-btn:hover { background: rgba(36,30,46,.05); }
+
+a.chat-item {
+  display: block;
+  text-decoration: none;
+}
+
+a.chat-item:hover { background: rgba(36,30,46,.05); }
+
+a.chat-item.active {
+  background: rgba(113,52,173,.09);
+  color: var(--purple);
+  font-weight: 500;
+}
+
+a.chat-item:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: -2px;
+}

@@ -1,5 +1,6 @@
-﻿import { getOrganizerNotifications, markOrganizerNotificationsRead } from '../models/notificationModel.js';
-import { listDrafts, createDraft } from '../models/draftModel.js';
+import { getOrganizerNotifications, markOrganizerNotificationsRead } from '../models/notificationModel.js';
+import { listDrafts, createDraft, addMessage } from '../models/draftModel.js';
+import { runTurn, takeAiCall, aiErrorMessage } from './draftChatController.js';
 import { validatePrompt, makeTitle } from '../utils/draftValidation.js';
 import { getOrganizerAccount, updateOrganizerAccount } from '../models/organizerModel.js';
 import { getOrganizerTrips, countTotals } from '../models/dashboardModel.js';
@@ -17,6 +18,7 @@ export async function getDrafts(req, res) {
 }
 
 // POST /api/organizer/drafts   body: { prompt }
+// Saves the draft and its first message, then runs the first AI turn
 export async function saveDraft(req, res) {
     try {
         const { prompt } = req.body ?? {};
@@ -32,8 +34,21 @@ export async function saveDraft(req, res) {
             prompt: clean,
             title: makeTitle(clean)
         });
+        // the prompt is the first message of the chat
+        await addMessage(draft.id, 'organizer', clean);
 
-        res.status(201).json({ draft });
+        // first AI turn, so New draft opens straight into the chat. If the AI fails, the draft is
+        // still saved and the chat page offers "Try again".
+        if (!takeAiCall(req.userId)) {
+            return res.status(201).json({ draft, aiError: 'You are sending messages too quickly. Wait a minute, then press "Try again".' });
+        }
+        try {
+            const { draft: saved } = await runTurn(draft);
+            res.status(201).json({ draft: { id: saved.id, title: saved.title, prompt: saved.prompt, status: saved.status, created_at: saved.created_at } });
+        } catch (err) {
+            console.error('AI turn failed:', err.message);
+            res.status(201).json({ draft, aiError: aiErrorMessage(err) });
+        }
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Something went wrong saving your draft.' });
