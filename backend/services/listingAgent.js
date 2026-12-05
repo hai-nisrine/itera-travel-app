@@ -36,6 +36,16 @@ export const ACTIVITIES = [
     'history', 'museums', 'nature', 'photography', 'relaxation', 'shopping', 'stargazing'
 ];
 
+// The limits every listing must respect, whether the AI or the organizer filled the field.
+// The hand-edit validator and the publish check both read them from here.
+export const LIMITS = {
+    duration_days: { min: 1, max: 60, label: 'number of days', unit: 'days' },
+    group_size: { min: 1, max: 200, label: 'group size', unit: 'travelers' },
+    price_mad: { min: 1, max: 1000000, label: 'price per person', unit: 'MAD' }
+};
+
+export const TEXT_LIMITS = { title: 150, description: 2000, destination: 100, departure_city: 100, accessibility_notes: 1000 };
+
 // group_size becomes the trip's total spots, so it is required too
 export const REQUIRED_FIELDS = ['destination', 'departure_city', 'start_date', 'duration_days', 'price_mad', 'group_size'];
 
@@ -121,6 +131,8 @@ EXTRACTION RULES
   Without a year, use the next future occurrence. "mid December" is not an exact date: keep it null and ask.
 - price_mad is per person in Moroccan dirhams. "3,000 MAD", "3k", "3000dh" all mean 3000.
 - group_size is how many travelers can join. "around 10 ppl", "10 travelers", "max 10" all mean 10.
+- Limits: ${Object.values(LIMITS).map((l) => `${l.label} ${l.min} to ${l.max} ${l.unit}`).join('; ')}.
+  If the organizer gives a value outside a limit, still return it as given; Itera will explain the limit and ask again.
 - itinerary: one entry per day the organizer described, in their words. Empty if none was given.
 - activities may only use: ${ACTIVITIES.join(', ')}. Only pick activities the organizer described.
 - If no title is given, write a short factual one from the stated facts (e.g. "Merzouga Desert Escape").
@@ -203,15 +215,27 @@ export function validateListing(listing, today = todayISO()) {
     else if (listing?.start_date && listing.start_date < today)
         add('start_date', `The start date ${listing.start_date} is in the past.`, 'Use a future start date.',
             'Travelers cannot reserve a trip that has already started.');
-    if (listing?.duration_days != null && !(Number.isInteger(listing.duration_days) && listing.duration_days >= 1))
-        add('duration_days', 'The number of days must be a whole number of at least 1.', 'Give the real number of days.',
-            'Travelers rely on the duration to plan time off, care and medication.');
-    if (listing?.price_mad != null && !(Number.isFinite(listing.price_mad) && listing.price_mad > 0))
-        add('price_mad', 'The price must be more than 0 MAD.', 'Give the real price per person.',
-            'Travelers filter trips by budget; a wrong price shows the trip to the wrong people.');
-    if (listing?.group_size != null && !(Number.isInteger(listing.group_size) && listing.group_size >= 1))
-        add('group_size', 'The group size must be a whole number of at least 1.', 'Give how many travelers can join.',
-            'Travelers can only reserve spots that exist.');
+    const IMPACT = {
+        duration_days: 'Travelers rely on the duration to plan time off, care and medication.',
+        group_size: 'Travelers can only reserve spots that exist, and support staff is planned per traveler.',
+        price_mad: 'Travelers filter trips by budget; a wrong price shows the trip to the wrong people.'
+    };
+    for (const [field, { min, max, label, unit }] of Object.entries(LIMITS)) {
+        const value = listing?.[field];
+        if (value == null) continue;
+        const whole = field !== 'price_mad';
+        const fmt = (n) => Number(n).toLocaleString('en-US');
+        if (!Number.isFinite(value) || (whole && !Number.isInteger(value)))
+            add(field, `The ${label} must be a ${whole ? 'whole ' : ''}number.`, `Give a ${label} from ${fmt(min)} to ${fmt(max)} ${unit}.`, IMPACT[field]);
+        else if (value < min || value > max)
+            add(field, `The ${label} is ${fmt(value)} ${unit}, but it must be from ${fmt(min)} to ${fmt(max)} ${unit}.`,
+                `Change it to a value in that range.`, IMPACT[field]);
+    }
+    for (const [field, max] of Object.entries(TEXT_LIMITS)) {
+        if (typeof listing?.[field] === 'string' && listing[field].length > max)
+            add(field, `The ${FIELD_LABELS[field] ?? field.replace('_', ' ')} is longer than ${max} characters.`, 'Shorten it.',
+                'Long text gets cut off on the trip page.');
+    }
     const lastPlannedDay = Math.max(0, ...(listing?.itinerary ?? []).map((d) => d.day));
     if (Number.isInteger(listing?.duration_days) && lastPlannedDay > listing.duration_days)
         add('itinerary', `The itinerary has ${lastPlannedDay} days but the trip lasts ${listing.duration_days}.`,
@@ -253,6 +277,24 @@ function keepPreviousValues(listing, previous) {
     for (const f of ACCESSIBILITY_FIELDS)
         if (listing.accessibility[f] === 'unknown' && ['yes', 'no'].includes(previous.accessibility?.[f]))
             listing.accessibility[f] = previous.accessibility[f];
+}
+
+// Clears numbers outside LIMITS and returns { field: question explaining the limit }
+function rejectOutOfLimits(listing) {
+    const rejected = {};
+    for (const [field, { min, max, label, unit }] of Object.entries(LIMITS)) {
+        const value = listing[field];
+        if (value == null) continue;
+        const whole = field !== 'price_mad';
+        const ok = Number.isFinite(value) && (!whole || Number.isInteger(value)) && value >= min && value <= max;
+        if (ok) continue;
+        const fmt = (n) => Number(n).toLocaleString('en-US');
+        listing[field] = null;
+        rejected[field] =
+            `The ${label} has to be from ${fmt(min)} to ${fmt(max)} ${unit}, so I couldn't use ${Number.isFinite(value) ? fmt(value) : 'that'}. ` +
+            FALLBACK_QUESTIONS[field];
+    }
+    return rejected;
 }
 
 const groupOf = (field) => (field === 'accessibility' || ACCESSIBILITY_FIELDS.includes(field) ? 'accessibility' : field);
@@ -302,12 +344,21 @@ export async function createListing(history, { previousDraft = null, today = tod
     const listing = normalizeListing(data.listing);
     keepPreviousValues(listing, previous);
 
+    // A number outside the limits (e.g. 1000 travelers) is not kept: the field goes back to missing
+    // and Itera explains the limit when it asks again
+    const rejected = rejectOutOfLimits(listing);
+
     const validation = validateListing(listing, today);
     const missing = validation.missing;
-    const suggestions = [...data.suggestions.map((s) => ({ ...s, source: 'ai' })), ...validation.problems];
+    const suggestions = [
+        ...data.suggestions.filter((s) => !rejected[s.field]).map((s) => ({ ...s, source: 'ai' })),
+        ...validation.problems
+    ];
 
-    // Keep the AI's questions about missing fields, add fallbacks for anything it forgot, max 3
-    let questions = data.questions.filter((q) => missing.includes(groupOf(q.field)));
+    // Rejected numbers first, then the AI's questions about missing fields, then fallbacks for anything it forgot, max 3
+    let questions = Object.entries(rejected).map(([field, question]) => ({ field, question }));
+    for (const q of data.questions)
+        if (missing.includes(groupOf(q.field)) && !questions.some((x) => groupOf(x.field) === groupOf(q.field))) questions.push(q);
     for (const field of missing)
         if (!questions.some((q) => groupOf(q.field) === field)) questions.push({ field, question: FALLBACK_QUESTIONS[field] });
     questions = questions.slice(0, 3);
@@ -318,27 +369,29 @@ export async function createListing(history, { previousDraft = null, today = tod
     return result;
 }
 
-// The text shown in the chat (and saved as Itera's message)
+// The text shown in the chat (and saved as Itera's message).
+// Blocks are separated by a blank line; "1. " lines become a numbered list and "• " lines a bullet list in the chat.
 export function formatReply(result, { firstTurn = false } = {}) {
-    const lines = [];
-    const open = firstTurn ? 'I drafted the listing on the right.' : 'Thanks, I updated the listing.';
+    const blocks = [firstTurn ? 'I drafted the listing on the right.' : 'Thanks, I updated the listing.'];
 
     if (result.status === 'ready') {
-        lines.push(`${open} Nothing is missing now. Check the preview, then press Publish when you're happy with it.`);
+        blocks.push('Nothing is missing now. Check the preview, then press Publish when you\'re happy with it.');
     } else if (result.missing.length) {
-        const extra = result.missing.length > result.questions.length
-            ? ` (${result.missing.length} fields are missing, I'll start with these)`
-            : '';
-        lines.push(result.missing.length === 1
-            ? `${open} One thing is missing before you can publish:`
-            : `${open} A few things are missing before you can publish${extra}:`);
-        result.questions.forEach((q, i) => lines.push(`${i + 1}. ${q.question}`));
+        const more = result.missing.length - result.questions.length;
+        blocks.push(result.missing.length === 1 ? 'Before you can publish, I still need one thing:' : 'Before you can publish, I still need:');
+        blocks.push(result.questions.map((q, i) => `${i + 1}. ${q.question}`).join('\n'));
+        if (more > 0) blocks.push(`After that, ${more} more field${more === 1 ? ' is' : 's are'} missing. I'll ask about ${more === 1 ? 'it' : 'them'} next.`);
     } else {
-        lines.push(`${open} Everything is filled in, but there is something to fix before you can publish:`);
+        blocks.push('Everything is filled in, but there is something to fix before you can publish.');
     }
 
-    for (const s of result.suggestions) lines.push(`Something to check: ${s.problem} ${s.suggested_change}`);
-    return lines.join('\n');
+    if (result.suggestions.length) {
+        blocks.push('Something to check:');
+        blocks.push(result.suggestions.map((s) => `• ${s.problem} ${s.suggested_change}`).join('\n'));
+    }
+
+    if (firstTurn && result.status !== 'ready') blocks.push('You can answer here, or click a field on the right to fill it in yourself.');
+    return blocks.join('\n\n');
 }
 
 // ---------- mock mode: no API, simple rules (for CI, and for running without keys) ----------

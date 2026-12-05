@@ -39,12 +39,27 @@ function welcomeText(missing, problems) {
 
 const STATUS_LABEL = { needs_info: 'Draft', ready: 'Ready to publish', published: 'Published' }
 
+// Itera's replies come as short blocks separated by a blank line.
+// Lines starting with "1. " become a numbered list, lines starting with "• " a bullet list.
+function MessageText({ text }) {
+  return String(text).split(/\n\s*\n/).map((block, i) => {
+    const lines = block.split('\n').filter((l) => l.trim())
+    if (lines.length && lines.every((l) => /^\d+\.\s/.test(l))) {
+      return <ol key={i}>{lines.map((l, j) => <li key={j}>{l.replace(/^\d+\.\s/, '')}</li>)}</ol>
+    }
+    if (lines.length && lines.every((l) => /^[•-]\s/.test(l))) {
+      return <ul key={i}>{lines.map((l, j) => <li key={j}>{l.replace(/^[•-]\s/, '')}</li>)}</ul>
+    }
+    return <p key={i} className={block.trim().endsWith(':') ? 'lead' : undefined}>{block}</p>
+  })
+}
+
 function Message({ m }) {
   if (m.author === 'organizer') {
     return (
       <li className={'msg mine' + (m.pending ? ' pending' : '')}>
         <span className="visually-hidden">You: </span>
-        <p>{m.text}</p>
+        <div className="msg-bubble"><p>{m.text}</p></div>
       </li>
     )
   }
@@ -52,7 +67,7 @@ function Message({ m }) {
     <li className="msg itera">
       <span className="itera-badge" aria-hidden="true"><SparkleIcon size={14} /></span>
       <span className="visually-hidden">Itera: </span>
-      <p>{m.text}</p>
+      <div className="msg-bubble"><MessageText text={m.text} /></div>
     </li>
   )
 }
