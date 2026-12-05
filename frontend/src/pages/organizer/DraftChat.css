@@ -67,28 +67,59 @@
   margin: 0;
 }
 
-.msg p {
-  margin: 0;
+.msg-bubble {
   padding: 12px 16px;
   border-radius: 14px;
   font-size: 14.5px;
-  line-height: 1.55;
-  white-space: pre-wrap;
+  line-height: 1.6;
   overflow-wrap: anywhere;
+}
+
+.msg-bubble p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+/* space between the blocks of a reply (beats the "p { margin: 0 }" above) */
+.msg-bubble > :not(:first-child) {
+  margin-top: 12px;
+}
+
+/* "Before you can publish, I still need:" and "Something to check:" lead into a list */
+.msg-bubble p.lead {
+  font-weight: 600;
+}
+
+.msg-bubble p.lead + ol,
+.msg-bubble p.lead + ul {
+  margin-top: 6px;
+}
+
+.msg-bubble ol,
+.msg-bubble ul {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 6px;
+}
+
+.msg-bubble li::marker {
+  color: var(--purple);
+  font-weight: 600;
 }
 
 .msg.mine { justify-content: flex-end; }
 
-.msg.mine p {
+.msg.mine .msg-bubble {
   max-width: 78%;
   background: var(--orange-tint);
   color: var(--ink);
   border-bottom-right-radius: 4px;
 }
 
-.msg.mine.pending p { opacity: .7; }
+.msg.mine.pending .msg-bubble { opacity: .7; }
 
-.msg.itera p {
+.msg.itera .msg-bubble {
   max-width: 82%;
   background: var(--panel);
   border: 1px solid var(--line);
