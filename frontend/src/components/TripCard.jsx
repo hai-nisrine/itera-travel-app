@@ -1,4 +1,4 @@
-﻿import { Link } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { formatRange } from '../utils/dates.js'
 
 export default function TripCard({ trip, rank }) {
@@ -30,7 +30,10 @@ export default function TripCard({ trip, rank }) {
 
         <p className="trip-agency">{trip.agency_name}</p>
 
-        <p className="trip-reason">{trip.reason}</p>
+        <p className="trip-reason">
+          {trip.ranked_by === 'ai' && <strong>Why Itera picked it: </strong>}
+          {trip.reason}
+        </p>
 
         <div className="trip-footer">
           <div>
