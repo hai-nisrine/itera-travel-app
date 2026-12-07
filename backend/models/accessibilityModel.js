@@ -10,7 +10,8 @@ export async function saveAccessibilityProfile({
     trained_personal_assistant,
     service_animal_support,
     medical_equipment_storage,
-    additional_info
+    additional_info,
+    consent_given_at = null
 }, db = pool) {
     const result = await db.query(
         `INSERT INTO accessibility_profiles (
@@ -22,9 +23,10 @@ export async function saveAccessibilityProfile({
             trained_personal_assistant,
             service_animal_support,
             medical_equipment_storage,
-            additional_info
+            additional_info,
+            consent_given_at
         )
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
         ON CONFLICT (user_id)
         DO UPDATE SET
             wheelchair_mobility_accessible = EXCLUDED.wheelchair_mobility_accessible,
@@ -34,7 +36,9 @@ export async function saveAccessibilityProfile({
             trained_personal_assistant = EXCLUDED.trained_personal_assistant,
             service_animal_support = EXCLUDED.service_animal_support,
             medical_equipment_storage = EXCLUDED.medical_equipment_storage,
-            additional_info = EXCLUDED.additional_info
+            additional_info = EXCLUDED.additional_info,
+            -- keep the first consent date; later edits don't erase it
+            consent_given_at = COALESCE(EXCLUDED.consent_given_at, accessibility_profiles.consent_given_at)
         RETURNING *`,
         [
             user_id,
@@ -45,7 +49,8 @@ export async function saveAccessibilityProfile({
             trained_personal_assistant,
             service_animal_support,
             medical_equipment_storage,
-            additional_info
+            additional_info,
+            consent_given_at
         ]
     );
 

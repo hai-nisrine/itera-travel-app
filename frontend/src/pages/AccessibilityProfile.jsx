@@ -32,6 +32,7 @@ export default function AccessibilityProfile() {
 
 const [selected, setSelected] = useState(initialSelected)
 const [notes, setNotes] = useState(initial?.additional_info || '')
+const [consent, setConsent] = useState(false)
 
   function toggle(id) {
     setSelected((sel) => (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]))
@@ -46,7 +47,8 @@ const [notes, setNotes] = useState(initial?.additional_info || '')
     trained_personal_assistant: selected.includes('helper'),
     service_animal_support: selected.includes('serviceAnimal'),
     medical_equipment_storage: selected.includes('medicalEquipment'),
-    additional_info: notes
+    additional_info: notes,
+    consent
   }
 
   const res = await saveProfile(profile)
@@ -95,7 +97,20 @@ const [notes, setNotes] = useState(initial?.additional_info || '')
             />
           </div>
 
-          <button className="save-btn" disabled={loading} onClick={handleSave}>
+          <label className="consent-row">
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+            />
+            <span>
+              I agree that Itera stores my accessibility needs to match me with trips,
+              and shares them only with the agencies I reserve with. I can change or
+              delete them anytime.
+            </span>
+          </label>
+
+          <button className="save-btn" disabled={loading || !consent} onClick={handleSave}>
             {loading ? 'Saving…' : <>Save &amp; Explore Trips <span aria-hidden="true">→</span></>}
           </button>
         </div>
