@@ -61,3 +61,55 @@
   padding-top: 10px;
   border-top: 1px solid var(--border, #e5dfd6);
 }
+
+/* ---------- tidier panel ---------- */
+.org-sidebar .org-notification-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.org-sidebar .org-notification-heading button {
+  padding: 4px 10px;
+  border: 1px solid var(--line, #e5dfd6);
+  border-radius: 999px;
+  background: white;
+  color: var(--ink, #241e2e);
+  font: 500 12px 'Inter', sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.org-sidebar .org-notification-heading button:focus-visible,
+.org-sidebar #org-notification-list a:focus-visible {
+  outline: 2px solid var(--purple, #7134ad);
+  outline-offset: 2px;
+}
+.org-sidebar #org-notification-list article {
+  display: grid;
+  gap: 2px;
+  font-size: 13.5px;
+}
+.org-sidebar #org-notification-list article p { margin: 0; }
+.org-sidebar #org-notification-list small { color: #5e566c; }
+.org-sidebar #org-notification-list a {
+  color: var(--purple, #7134ad);
+  font-weight: 600;
+  text-decoration: none;
+}
+.org-sidebar #org-notification-list a:hover { text-decoration: underline; }
+
+/* Closed sidebar: it is only 64px wide (and clips what overflows it), so the panel
+   floats next to it, at the top of the screen, instead of being squeezed inside */
+.org-sidebar.collapsed #org-notification-list:not([hidden]) {
+  position: fixed;
+  top: 12px;
+  left: 76px;
+  right: auto;
+  width: 320px;
+  max-width: calc(100vw - 92px);
+  max-height: calc(100vh - 24px);
+  z-index: 60;
+}
+
+.org-sidebar .org-notification-heading { flex-wrap: wrap; }
+.org-sidebar .org-notification-heading strong { white-space: nowrap; overflow-wrap: normal; }

@@ -48,3 +48,41 @@
 .traveler-profile-card button[type="submit"] { background: #a63d00; color: white; }
 .traveler-profile-card :focus-visible { outline: 3px solid #65399b; outline-offset: 2px; }
 .profile-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Accessibility needs while editing: two neat columns, each checkbox right next to its label.
+   (The site-wide "input { width: 100% }" was stretching the checkboxes and pushing the labels around.) */
+.profile-needs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+.profile-needs legend {
+  grid-column: 1 / -1;
+  margin-bottom: 6px;
+  padding: 0;
+}
+.profile-needs label {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #e4dfd8;
+  border-radius: 10px;
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+.profile-needs label:has(input:checked) { border-color: #c9b3e3; background: #f7f1fc; }
+.profile-needs input[type="checkbox"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  padding: 0;
+}
+@media (max-width: 480px) {
+  .profile-needs { grid-template-columns: 1fr; }
+}

@@ -2,7 +2,7 @@
 //   1. code filters (SQL in routes/matchesRoutes.js): only trips that support every need, budget, dates...
 //   2. the AI ranks ONLY those trips and writes one reason per trip
 //   3. code checks the answer: only allowed trip IDs, no duplicates, max 3
-// If the AI fails, is too slow, is rate limited or LLM_PROVIDER=mock, the code ranking is used,
+// If the AI fails, is too slow, is rate limited or the provider is mock, the code ranking is used,
 // so Home always works.
 
 import { callLLM } from './llm.js';
@@ -93,7 +93,8 @@ function withTimeout(promise, ms) {
 export async function rankTrips(traveler, trips, { userId = 0, provider, llm, timeoutMs = 8000, allowCall = () => true, now = Date.now() } = {}) {
     const rules = () => ({ rankedBy: 'rules', picks: trips.slice(0, 3).map((trip) => ({ trip, reason: null })) });
 
-    const chosen = provider ?? process.env.LLM_PROVIDER ?? 'mock';
+    // LLM_PROVIDER_MATCHING picks the AI for traveler matching; without it, LLM_PROVIDER is used
+    const chosen = provider ?? process.env.LLM_PROVIDER_MATCHING ?? process.env.LLM_PROVIDER ?? 'mock';
     if (trips.length === 0) return { rankedBy: 'rules', picks: [] };
     if (chosen === 'mock' && !llm) return rules();
 
