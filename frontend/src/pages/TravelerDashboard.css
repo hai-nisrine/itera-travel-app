@@ -151,3 +151,21 @@ MIT License, Copyright (c) SteveBloX (SteveBloX)
     justify-content: flex-start;
   }
 }
+
+/* Same page edges as Find trips, so the logo, the nav and the content line up on every traveler page */
+.traveler-dashboard {
+  --orange: #f76b15;
+  --purple: #7435a5;
+  --text: #1b192c;
+  --muted: #6e6b78;
+  --border: #e5e1da;
+  --page-max: 1300px;
+  --gutter: max(5vw, calc((100% - var(--page-max)) / 2));
+}
+.traveler-dashboard * { box-sizing: border-box; }
+.dashboard-content { max-width: none; padding: 32px var(--gutter) 60px; }
+
+/* the heading gets focus when the page opens (for screen readers); no box drawn around it */
+.dashboard-content h1[tabindex="-1"]:focus { outline: none; }
+
+.reservation-summary a { text-decoration: none; }

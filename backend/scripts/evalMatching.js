@@ -2,7 +2,7 @@
 // run 5 times against the REAL model. Prints the pass count per run and in total.
 //
 //   cd backend
-//   node scripts/evalMatching.js            (uses LLM_PROVIDER, GEMINI_* / OPENAI_* from the environment or backend/.env)
+//   node scripts/evalMatching.js            (uses LLM_PROVIDER_MATCHING, GEMINI_* / OPENAI_* from the environment or backend/.env)
 //   node scripts/evalMatching.js --fake     (no API: checks the script itself works)
 //
 // A case passes when: the AI answered (no fallback), only allowed trips came back, at most 3 and no duplicates,
@@ -15,9 +15,9 @@ import { rankTrips, clearMatchCache } from '../services/matchAgent.js';
 
 const RUNS = Number(process.env.EVAL_RUNS) || 5;
 const fake = process.argv.includes('--fake');
-const provider = fake ? 'fake' : process.env.LLM_PROVIDER;
+const provider = fake ? 'fake' : (process.env.LLM_PROVIDER_MATCHING ?? process.env.LLM_PROVIDER);
 if (!fake && (!provider || provider === 'mock')) {
-    console.error('Set LLM_PROVIDER=gemini (or openai) and its key + model first. Mock mode has no AI to evaluate.');
+    console.error('Set LLM_PROVIDER_MATCHING=gemini (or openai) and its key + model first. Mock mode has no AI to evaluate.');
     process.exit(1);
 }
 

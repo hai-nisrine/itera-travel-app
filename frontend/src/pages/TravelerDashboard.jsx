@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 import TravelerNav from '../components/TravelerNav.jsx'
 import TravelerProfilePanel from '../components/TravelerProfilePanel.jsx'
 import { formatRange, formatDuration } from '../utils/dates.js'
+import './Home.css' // the nav's styles, so they load even when this page is opened first
 import './TravelerDashboard.css'
 
 const needLabels = {

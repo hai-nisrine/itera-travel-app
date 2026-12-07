@@ -1053,3 +1053,12 @@ a.chat-item:focus-visible {
   outline: 2px solid var(--purple);
   outline-offset: -2px;
 }
+
+/* Sidebar footer: name and the log-out button on one line, instead of the button squeezed under the name */
+.org-sidebar:not(.collapsed) .org-user-text {
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
