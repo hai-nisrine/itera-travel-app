@@ -28,7 +28,9 @@ Your job is only to put them in the best order for this traveler and say why.
 RULES
 - Use only trip_id values from the list you receive. Return at most 3, best first, no duplicates.
 - Rank by how well the trip fits the traveler's interests (activities) and their own notes (additional_info).
-- reason: one short sentence to the traveler ("you"), max 25 words, using only facts from the trip data
+- reason: one short sentence to the traveler ("you"), max 25 words, that shows how the trip meets
+  BOTH their accessibility needs (name them, for example "wheelchair access") AND their interests.
+  Every trip supports all their needs, so you may say so. Use only facts from the trip data
   and the traveler's own words. Never invent services, accessibility features, prices or dates.
 - Do not promise accessibility beyond the needs listed as supported. Do not mention needs the traveler doesn't have.`;
 }
