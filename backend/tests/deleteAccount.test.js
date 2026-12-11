@@ -7,11 +7,13 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import pool from '../config/db.js';
 import authRoutes from '../routes/authRoutes.js';
+import { createTestAgency, createTestTrip } from './helpers/tripFactory.js';
 
 process.env.JWT_SECRET = 'test-secret';
 
 let server;
 let url;
+let agency;
 let tripId;
 let travelerId;
 
@@ -24,19 +26,15 @@ before(async () => {
     );
     travelerId = traveler.rows[0].id;
 
-    const trip = await pool.query(
-        `SELECT id, spots_left FROM trips
-         WHERE end_date >= CURRENT_DATE AND spots_left > 0
-         ORDER BY id LIMIT 1`
+    // our own upcoming trip (10 spots) with one seat reserved by the traveler,
+    // so the test never depends on the seed dates or touches a demo trip
+    agency = await createTestAgency();
+    tripId = await createTestTrip(agency.id);
+    await pool.query(
+        `INSERT INTO reservations (trip_id, traveler_id, seats) VALUES ($1, $2, 1)`,
+        [tripId, travelerId]
     );
-    tripId = trip.rows[0]?.id;
-    if (tripId) {
-        await pool.query(
-            `INSERT INTO reservations (trip_id, traveler_id, seats) VALUES ($1, $2, 1)`,
-            [tripId, travelerId]
-        );
-        await pool.query('UPDATE trips SET spots_left = spots_left - 1 WHERE id = $1', [tripId]);
-    }
+    await pool.query('UPDATE trips SET spots_left = spots_left - 1 WHERE id = $1', [tripId]);
 
     const app = express();
     app.use(express.json());
@@ -49,6 +47,7 @@ before(async () => {
 after(async () => {
     if (server) await new Promise(resolve => server.close(resolve));
     await pool.query('DELETE FROM users WHERE id = ANY($1)', [[travelerId]]);
+    if (agency) await agency.cleanup();
     await pool.end();
 });
 
@@ -79,9 +78,7 @@ test('a missing password is rejected', async () => {
 });
 
 test('the right password deletes the account and gives the seats back', async () => {
-    const before = tripId
-        ? (await pool.query('SELECT spots_left FROM trips WHERE id = $1', [tripId])).rows[0].spots_left
-        : null;
+    const before = (await pool.query('SELECT spots_left FROM trips WHERE id = $1', [tripId])).rows[0].spots_left;
 
     const res = await del(tokenFor(travelerId, 'traveler'), { password: 'right-password' });
     assert.equal(res.status, 200);
@@ -91,8 +88,6 @@ test('the right password deletes the account and gives the seats back', async ()
     const reservations = await pool.query('SELECT 1 FROM reservations WHERE traveler_id = $1', [travelerId]);
     assert.equal(reservations.rowCount, 0);
 
-    if (tripId) {
-        const after = (await pool.query('SELECT spots_left FROM trips WHERE id = $1', [tripId])).rows[0].spots_left;
-        assert.equal(after, before + 1);
-    }
+    const after = (await pool.query('SELECT spots_left FROM trips WHERE id = $1', [tripId])).rows[0].spots_left;
+    assert.equal(after, before + 1);
 });
