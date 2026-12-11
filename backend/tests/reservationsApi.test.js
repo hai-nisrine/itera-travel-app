@@ -6,6 +6,7 @@ import jwt from 'jsonwebtoken';
 import pool from '../config/db.js';
 import reservationRoutes from '../routes/reservationRoutes.js';
 import userRoutes from '../routes/userRoutes.js';
+import { createTestAgency, createTestTrip } from './helpers/tripFactory.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'test-jwt-secret';
 process.env.JWT_SECRET = JWT_SECRET;
@@ -40,15 +41,11 @@ test('POST /api/trips/:id/reservations creates reservation, decrements spots_lef
     );
     const travelerId = userRes.rows[0].id;
 
-    const tripRes = await pool.query(
-        `SELECT id, spots_left
-         FROM trips
-         WHERE status = 'published'
-           AND start_date >= CURRENT_DATE
-           AND spots_left >= 2
-         ORDER BY id ASC
-         LIMIT 1`
-    );
+    // our own upcoming trip (10 spots), so the test doesn't depend on the seed dates
+    const agency = await createTestAgency();
+    t.after(agency.cleanup);
+    const tripId = await createTestTrip(agency.id);
+    const tripRes = await pool.query('SELECT id, spots_left FROM trips WHERE id = $1', [tripId]);
 
     t.after(async () => {
         await pool.query('DELETE FROM reservations WHERE traveler_id = $1', [travelerId]);
@@ -142,16 +139,11 @@ test('POST /api/trips/:id/reservations returns 422 when trip does not support tr
         [travelerId]
     );
 
-    const tripRes = await pool.query(
-        `SELECT t.id
-         FROM trips AS t
-         LEFT JOIN trip_accessibility AS a ON a.trip_id = t.id
-         WHERE t.status = 'published'
-           AND t.start_date >= CURRENT_DATE
-           AND COALESCE(a.service_animal_support, FALSE) IS NOT TRUE
-         ORDER BY t.id ASC
-         LIMIT 1`
-    );
+    // our own upcoming trip that does NOT support service animals
+    const agency = await createTestAgency();
+    t.after(agency.cleanup);
+    const tripId = await createTestTrip(agency.id, { needs: { service_animal_support: false } });
+    const tripRes = { rows: [{ id: tripId }] };
 
     t.after(async () => {
         await pool.query('DELETE FROM accessibility_profiles WHERE user_id = $1', [travelerId]);

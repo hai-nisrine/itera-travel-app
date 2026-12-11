@@ -6,6 +6,7 @@ import express from 'express';
 import jwt from 'jsonwebtoken';
 import pool from '../config/db.js';
 import matchesRoutes from '../routes/matchesRoutes.js';
+import { createTestAgency, createTestTrip, daysFromToday } from './helpers/tripFactory.js';
 
 process.env.JWT_SECRET = 'test-secret';
 
@@ -19,6 +20,13 @@ test('first login returns three published wheelchair-accessible trips with reaso
     `, ['Matches Test', `matches-${randomUUID()}@itera.test`, 'test-only']);
 
     t.after(() => pool.query('DELETE FROM users WHERE id = $1', [traveler.id]));
+
+    // our own upcoming wheelchair trips, so the test doesn't depend on the seed dates
+    const agency = await createTestAgency();
+    t.after(agency.cleanup);
+    for (const startIn of [5, 6, 7]) {
+        await createTestTrip(agency.id, { startIn, needs: { wheelchair_mobility_accessible: true } });
+    }
 
     await pool.query(`
         INSERT INTO accessibility_profiles (user_id, wheelchair_mobility_accessible)
@@ -81,6 +89,13 @@ test('matches respect the traveler budget and destination', async (t) => {
 
     t.after(() => pool.query('DELETE FROM users WHERE id = $1', [traveler.id]));
 
+    // our own upcoming trip that fits: Essaouira, wheelchair, under the budget
+    const agency = await createTestAgency();
+    t.after(agency.cleanup);
+    await createTestTrip(agency.id, {
+        to: 'Essaouira', price: 2000, needs: { wheelchair_mobility_accessible: true }
+    });
+
     await pool.query(`
         INSERT INTO accessibility_profiles (
             user_id, wheelchair_mobility_accessible
@@ -142,10 +157,20 @@ test('matches respect travel dates and rank preferred activities', async (t) => 
         VALUES ($1)
     `, [traveler.id]);
 
+    // travel window counted from today, with our own trips inside it:
+    // one with both preferred activities (100%), one with one (50%), one with none (0%)
+    const windowStart = daysFromToday(3);
+    const windowEnd = daysFromToday(60);
+    const agency = await createTestAgency();
+    t.after(agency.cleanup);
+    await createTestTrip(agency.id, { startIn: 10, activities: ['beach', 'culture'] });
+    await createTestTrip(agency.id, { startIn: 11, activities: ['beach'] });
+    await createTestTrip(agency.id, { startIn: 12, activities: ['hiking'] });
+
     await pool.query(`
         INSERT INTO user_preferences (user_id, start_date, end_date)
-        VALUES ($1, '2026-12-01', '2026-12-31')
-    `, [traveler.id]);
+        VALUES ($1, $2, $3)
+    `, [traveler.id, windowStart, windowEnd]);
 
     await pool.query(`
         INSERT INTO user_activities (user_id, activity_id)
@@ -178,8 +203,8 @@ test('matches respect travel dates and rank preferred activities', async (t) => 
     assert.ok(trips.length > 0 && trips.length <= 3);
 
     for (const trip of trips) {
-        assert.ok(trip.start_date >= '2026-12-01');
-        assert.ok(trip.end_date <= '2026-12-31');
+        assert.ok(trip.start_date >= windowStart);
+        assert.ok(trip.end_date <= windowEnd);
         assert.ok([0, 50, 100].includes(trip.match_percentage));
     }
 
