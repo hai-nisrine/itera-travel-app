@@ -2,24 +2,9 @@
 
 Itera is a platform for accessible group trips in Morocco. Travel agencies describe a trip in plain words, and the Itera agent turns it into a complete listing, asking only about what is missing. Travelers tick their accessibility needs once, and they only ever see trips that support those needs, ranked by an AI that explains why each trip fits them.
 
-**Links**
+**Team:** [NAME], [NAME], [NAME], [NAME]
 
-- Hosted app: https://itera-travel-app.vercel.app (the first load can take up to a minute if the server was asleep)
-- Figma prototype: [FIGMA LINK]
-- Monitoring board: [GRAFANA LINK]
-- Latest pipeline run: [PIPELINE RUN LINK]
-- Latest eval run: https://github.com/hai-nisrine/itera-travel-app/actions/runs/48834292792
-
-**Team**
-
-| Member | What they owned |
-|---|---|
-| [NAME] | [AREA] |
-| [NAME] | [AREA] |
-| [NAME] | [AREA] |
-| [NAME] | [AREA] |
-
-**Stack:** React and Vite for the frontend, Node.js and Express for the backend, PostgreSQL for the database, OpenAI or Gemini behind one shared LLM layer, Docker Compose for local development. In production, the frontend is on Vercel, the backend on Render and the database on Neon.
+**Stack:** React and Vite for the frontend, Node.js and Express for the backend, PostgreSQL for the database, OpenAI for the AI, Docker Compose for local development. In production, the frontend is on Vercel, the backend on Render and the database on Neon.
 
 ## 1. Run it locally
 
@@ -47,10 +32,9 @@ LLM_PROVIDER=mock
 LLM_PROVIDER_MATCHING=mock
 OPENAI_API_KEY=
 OPENAI_MODEL=
-GEMINI_API_KEY=
 ```
 
-To use the real AI, set `LLM_PROVIDER` and `LLM_PROVIDER_MATCHING` to `openai` and fill in `OPENAI_API_KEY` (or use `gemini` with `GEMINI_API_KEY`). The organizer agent uses `LLM_PROVIDER`, and traveler matching uses `LLM_PROVIDER_MATCHING`.
+To use the real AI, set `LLM_PROVIDER` and `LLM_PROVIDER_MATCHING` to `openai` and fill in `OPENAI_API_KEY`. The organizer agent uses `LLM_PROVIDER`, and traveler matching uses `LLM_PROVIDER_MATCHING`.
 
 **`backend/.env`** (only needed if you run the backend outside Docker)
 ```dotenv
@@ -76,13 +60,6 @@ docker compose up -d --build
 ```
 
 4. Open the frontend at http://localhost:5173. The backend runs on http://localhost:8000. The database is created and filled with demo trips the first time it starts.
-
-**Demo logins**
-
-- Agency: `atlas@itera.test` / [DEMO PASSWORD]
-- Traveler: [TRAVELER EMAIL] / [PASSWORD]
-
-You can also sign up as a new traveler and tick some needs.
 
 ## 2. Tests and the eval
 
@@ -115,7 +92,7 @@ The backend tests need a PostgreSQL database (the one from Docker works). These 
 | 9 | `validateSignup` | rejects a short password | `backend/tests/signup.test.js` |
 | 10 | `validateSignup` | rejects fields longer than the database allows | `backend/tests/signup.test.js` |
 
-They all run in the pipeline, in the "Test Backend" job: [PIPELINE RUN LINK]
+They all run in the pipeline, in the "Test Backend" job.
 
 ### The eval (5 runs)
 
@@ -134,10 +111,6 @@ npm run eval:5
 
 Or from GitHub: Actions tab, "Agent eval (5 runs)", Run workflow. The result shows up on the run page.
 
-**Latest result (OpenAI): 5 / 5 passed** ([see the run](https://github.com/hai-nisrine/itera-travel-app/actions/runs/48834292792))
-
-In every run, the agent left all the needs as unknown and asked the agency which ones the trip actually supports, instead of trusting the vague claim. This matters because a traveler who relies on a need being supported could end up on a trip that can't handle it.
-
 ## 3. How the pipeline works
 
 The pipeline is in `.github/workflows/ci.yml` and runs on GitHub Actions.
@@ -150,7 +123,7 @@ All secrets (API keys, the Neon URL, the deploy hooks) live in GitHub's reposito
 
 ## 4. Monitoring
 
-The monitoring board has two KPIs: [GRAFANA LINK]
+We watch two KPIs on our Grafana Cloud dashboard:
 
 | KPI | What it measures | Number that would worry us |
 |---|---|---|
