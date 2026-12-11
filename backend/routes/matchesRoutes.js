@@ -75,7 +75,8 @@ router.get('/', authenticate, requireRole('traveler'), async (req, res) => {
                 LEFT JOIN user_preferences AS pref ON pref.user_id = p.user_id
                 WHERE p.user_id = $1
                   AND t.status = 'published'
-                  AND t.departure_city IN (
+                  AND t.start_date >= CURRENT_DATE
+                  AND t.departure_city IN ( (
     'Casablanca', 'Rabat', 'Marrakech', 'Fes', 'Tangier'
 )
                   AND ${meetsRequiredNeeds}
