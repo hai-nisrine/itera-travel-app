@@ -12,7 +12,7 @@ const RETRYABLE = [429, 500, 502, 503, 504];
 const RETRY_DELAYS_MS = [2000, 5000]; // wait 2s, then 5s => max 3 attempts
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function callLLM({ system, prompt, schema, provider = process.env.LLM_PROVIDER || "gemini" }) {
+export async function callLLM({ system, prompt, schema, provider = process.env.LLM_PROVIDER || "openai" }) {
   const p = providers.get(provider);
   if (!p) throw Error("Unknown LLM provider");
   const messages = typeof prompt === "string" ? [{ role: "user", text: prompt }] : prompt;

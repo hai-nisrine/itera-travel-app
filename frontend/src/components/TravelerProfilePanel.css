@@ -86,3 +86,8 @@
 @media (max-width: 480px) {
   .profile-needs { grid-template-columns: 1fr; }
 }
+
+/* Edit profile and Delete account side by side */
+.traveler-profile-card .profile-view-actions { margin-top: 16px; }
+.traveler-profile-card .delete-account-button { border-color: #b3261e; color: #b3261e; }
+.traveler-profile-card .delete-account-button:hover { background: #fdecea; }

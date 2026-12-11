@@ -1,19 +1,23 @@
 # Itera
 
-Accessible group travel platform: Itera is a travel platform that matches people with accessibility needs to trips built around their preferences and accommodations. Say goodbye to constant worries; simply type, accept, and enjoy! 
+Itera is a platform for accessible group trips in Morocco. Travel agencies describe a trip in plain words, and the Itera agent turns it into a complete listing, asking only about what is missing. Travelers tick their accessibility needs once, and they only ever see trips that support those needs, ranked by an AI that explains why each trip fits them.
 
-## Stack
+**Team:** [NAME], [NAME], [NAME], [NAME]
 
-- Frontend: React + Vite
-- Backend: Node.js + Express
-- Database: PostgreSQL
-- Auth: JWT
-- Docker + Docker Compose for local dev
+**Stack:** React and Vite for the frontend, Node.js and Express for the backend, PostgreSQL for the database, OpenAI for the AI, Docker Compose for local development. In production, the frontend is on Vercel, the backend on Render and the database on Neon.
 
-## Setup
+## 1. Run it locally
 
-1. Clone the repo
-2. Create three `.env` files: one at project root, one in `backend/`, one in `frontend/`
+You need Docker Desktop and Git.
+
+1. Clone the repo:
+
+```bash
+git clone https://github.com/hai-nisrine/itera-travel-app.git
+cd itera-travel-app
+```
+
+2. Create three `.env` files: one at the project root, one in `backend/`, one in `frontend/`.
 
 **Root `.env`**
 ```dotenv
@@ -22,9 +26,17 @@ POSTGRES_USER=itera_user
 POSTGRES_PASSWORD=itera_password
 JWT_SECRET=your_secret_here
 JWT_EXPIRES_IN=7d
+
+# AI: "mock" runs the whole app without any API key, with predictable answers
+LLM_PROVIDER=mock
+LLM_PROVIDER_MATCHING=mock
+OPENAI_API_KEY=
+OPENAI_MODEL=
 ```
 
-**`backend/.env`** (only needed if running the backend outside Docker)
+To use the real AI, set `LLM_PROVIDER` and `LLM_PROVIDER_MATCHING` to `openai` and fill in `OPENAI_API_KEY`. The organizer agent uses `LLM_PROVIDER`, and traveler matching uses `LLM_PROVIDER_MATCHING`.
+
+**`backend/.env`** (only needed if you run the backend outside Docker)
 ```dotenv
 PORT=8000
 DB_HOST=localhost
@@ -41,19 +53,83 @@ JWT_EXPIRES_IN=7d
 VITE_API_URL=http://localhost:8000
 ```
 
-3. Run everything:
+3. Start everything:
 
 ```bash
 docker compose up -d --build
 ```
 
-4. Open:
-- Frontend: http://localhost:5173
-- Backend: http://localhost:8000
+4. Open the frontend at http://localhost:5173. The backend runs on http://localhost:8000. The database is created and filled with demo trips the first time it starts.
 
+## 2. Tests and the eval
 
-## WIP
+### Unit tests
 
-- Trip creation (organizer side)
-- Matching trips to accessibility profiles
-- Booking
+```bash
+cd backend
+npm ci
+npm test
+```
+
+```bash
+cd itera-poc-agent
+npm ci
+npm test
+```
+
+The backend tests need a PostgreSQL database (the one from Docker works). These 10 unit tests each check one function on its own:
+
+| # | Function | What it checks | File |
+|---|---|---|---|
+| 1 | `validatePrompt` | rejects an empty prompt | `backend/tests/drafts.test.js` |
+| 2 | `validatePrompt` | rejects a prompt that is only spaces and new lines | `backend/tests/drafts.test.js` |
+| 3 | `validatePrompt` | rejects one character over the max | `backend/tests/drafts.test.js` |
+| 4 | `makeTitle` | collapses new lines and extra spaces | `backend/tests/drafts.test.js` |
+| 5 | `makeTitle` | cuts a long prompt at a word and adds … | `backend/tests/drafts.test.js` |
+| 6 | `validateOrganizerProfile` | requires every field | `backend/tests/organizerDashboard.test.js` |
+| 7 | `validateOrganizerProfile` | rejects a bad email | `backend/tests/organizerDashboard.test.js` |
+| 8 | `validateSignup` | rejects an unknown role | `backend/tests/signup.test.js` |
+| 9 | `validateSignup` | rejects a short password | `backend/tests/signup.test.js` |
+| 10 | `validateSignup` | rejects fields longer than the database allows | `backend/tests/signup.test.js` |
+
+They all run in the pipeline, in the "Test Backend" job.
+
+### The eval (5 runs)
+
+The eval checks the traveler suggestion agent, the AI that picks and explains the trips a traveler sees on Home. The criterion comes from our "Evals for Agent Stories" sheet: **every recommendation comes with an explanation that addresses each need and preference the traveler entered, and shows how the trip meets it.**
+
+We use our typical test case: a wheelchair user who wants 3 nights in Marrakech, with a budget of up to 3,000 MAD, and who likes cultural trips. The code filter has already kept only trips that are wheelchair accessible and within budget, so the agent's job is to pick the best ones and explain them. A run passes when the AI answers and every reason it writes mentions both the wheelchair access and what the trip offers for the interest in culture. We run the same case 5 times with the real AI and count how many runs pass.
+
+Run it locally (needs `LLM_PROVIDER_MATCHING=openai`, `OPENAI_API_KEY` and `OPENAI_MODEL` in `.env`):
+
+```bash
+cd backend
+npm run eval:5
+```
+
+Or from GitHub: Actions tab, "Agent eval (5 runs)", Run workflow. The result shows up on the run page.
+
+## 3. How the pipeline works
+
+The pipeline is in `.github/workflows/ci.yml` and runs on GitHub Actions.
+
+On every push and every pull request, it builds the frontend, runs the backend tests against a fresh PostgreSQL database, and runs the agent tests. The AI runs in mock mode there, so the tests don't need a key and always give the same answer.
+
+After a merge into `main`, and only if every job is green, the deploy job runs. It applies any new database migrations to Neon first, then triggers the Render deploy hook for the backend and the Vercel deploy hook for the frontend. Neither platform deploys on its own, so a build with failing tests never goes live.
+
+All secrets (API keys, the Neon URL, the deploy hooks) live in GitHub's repository secrets and in each platform's settings. None of them are in the code.
+
+## 4. Monitoring
+
+We watch two KPIs on our Grafana Cloud dashboard: [Itera monitoring board](https://dreamynewt300.grafana.net/public-dashboards/9e2aa63cabcb47a985c4014c45a96e86)
+
+| KPI | What it measures | Number that would worry us |
+|---|---|---|
+| API uptime (technical) | Share of 1-minute health checks on the live backend that succeeded in the last 24 hours | Below 99% |
+| Match acceptance rate (agent) | Out of the travelers shown the matching agent's top picks in the last 30 days, the share who reserved one of them | Below 20% |
+
+The uptime checks come from Grafana Synthetic Monitoring, with probes in Frankfurt and London. If 2 or more checks fail within 5 minutes, Grafana emails the whole team.
+
+For the match acceptance rate, the backend saves which trips the agent showed each traveler (the `match_logs` table). Grafana compares those picks with the reservations, using a read-only database user that can only see the tables it needs. Only picks made by the AI count; if the AI fails and the app falls back to its rule-based ranking, those visits are left out.
+
+UptimeRobot also pings the API and the frontend every 5 minutes. This keeps the free Render server awake, so the app doesn't take a minute to load.

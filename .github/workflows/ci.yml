@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: ['**']
   workflow_dispatch:
 
 concurrency:
@@ -149,8 +149,7 @@ jobs:
           HOOK: ${{ secrets.RENDER_BACKEND_DEPLOY_HOOK }}
         run: curl -fsS -X POST "$HOOK"
 
-      - name: Deploy frontend on Render
+      - name: Deploy frontend on Vercel
         env:
-          HOOK: ${{ secrets.RENDER_FRONTEND_DEPLOY_HOOK }}
-        run: |
-          if [ -n "$HOOK" ]; then curl -fsS -X POST "$HOOK"; else echo "No frontend hook set, skipping"; fi
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: curl -fsS -X POST "$HOOK"
