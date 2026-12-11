@@ -1,0 +1,137 @@
+/* ==========================================================================
+   Motion layer: the landing page's feel on every page.
+   It only adds movement (entrance, hover, press). It changes no layout,
+   colour, size or copy, and everything rests under reduced motion.
+   ========================================================================== */
+
+:root {
+  --ease-out: cubic-bezier(.22, .8, .24, 1);
+}
+
+/* ---------- Pages enter once when they open ---------- */
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+.page-content > *,
+.org-main > *,
+main.traveler-home,
+main.trip-details,
+main.dashboard-content {
+  animation: page-enter .7s var(--ease-out) both;
+}
+
+.org-main > :nth-child(2) { animation-delay: .08s; }
+
+/* ---------- Buttons step up on hover and press on click ---------- */
+
+.btn-primary,
+.save-btn,
+.btn-ghost,
+.send-btn,
+.chip,
+.trip-reserve-btn,
+.reserve-confirm-btn,
+.reserve-cancel-btn,
+.reserve-dashboard-link,
+.od-btn,
+.lp-small-btn,
+.lp-publish,
+.md-new,
+.md-open,
+.profile-chip,
+.reservation-summary a {
+  transition:
+    transform .2s var(--ease-out),
+    box-shadow .2s var(--ease-out),
+    background-color .2s,
+    border-color .2s,
+    color .2s;
+}
+
+:is(
+  .btn-primary, .save-btn, .btn-ghost, .send-btn, .chip,
+  .trip-reserve-btn, .reserve-confirm-btn, .reserve-cancel-btn, .reserve-dashboard-link,
+  .od-btn, .lp-small-btn, .lp-publish, .md-new, .md-open, .profile-chip,
+  .reservation-summary a
+):hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+:is(
+  .btn-primary, .save-btn, .btn-ghost, .send-btn, .chip,
+  .trip-reserve-btn, .reserve-confirm-btn, .reserve-cancel-btn, .reserve-dashboard-link,
+  .od-btn, .lp-small-btn, .lp-publish, .md-new, .md-open, .profile-chip,
+  .reservation-summary a
+):active:not(:disabled) {
+  transform: translateY(0) scale(.97);
+}
+
+/* the big orange buttons get the same soft glow as on the landing page */
+:is(.btn-primary, .save-btn, .trip-reserve-btn, .reserve-confirm-btn, .lp-publish, .md-new, .od-btn.primary):hover:not(:disabled) {
+  box-shadow: 0 10px 22px -10px rgba(227, 94, 14, .8);
+}
+
+/* small icon buttons only press */
+.icon-btn,
+.side-btn {
+  transition: transform .15s var(--ease-out), background-color .2s, color .2s;
+}
+
+.icon-btn:active,
+.side-btn:active {
+  transform: scale(.94);
+}
+
+/* ---------- Photos zoom a little inside their frame ---------- */
+
+.trip-cover img {
+  transition: transform .7s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .traveler-trip-card:hover .trip-cover img {
+    transform: scale(1.03);
+  }
+}
+
+/* ---------- Text links draw their underline ---------- */
+
+.link,
+.trip-dashboard-link {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color .2s, color .2s;
+}
+
+.link:hover,
+.trip-dashboard-link:hover {
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+}
+
+/* ---------- Reduced motion: everything rests ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .page-content > *,
+  .org-main > *,
+  main.traveler-home,
+  main.trip-details,
+  main.dashboard-content {
+    animation: none;
+  }
+
+  :is(
+    .btn-primary, .save-btn, .btn-ghost, .send-btn, .chip,
+    .trip-reserve-btn, .reserve-confirm-btn, .reserve-cancel-btn, .reserve-dashboard-link,
+    .od-btn, .lp-small-btn, .lp-publish, .md-new, .md-open, .profile-chip,
+    .reservation-summary a, .icon-btn, .side-btn,
+    .trip-cover img
+  ) {
+    transition: none !important;
+    transform: none !important;
+  }
+}
