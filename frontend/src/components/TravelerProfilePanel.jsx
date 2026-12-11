@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState } from 'react'
 import { request } from '../api/client.js'
+import DeleteAccountSection from './DeleteAccountSection.jsx'
 import './TravelerProfilePanel.css'
 
 const needs = {
@@ -190,9 +191,12 @@ aria-describedby={invalidField === key ? 'profile-save-error' : undefined}
                 <dd>{profile.additional_info || 'Not set'}</dd>
               </div>
             </dl>
-           <button ref={editButtonRef} type="button" onClick={edit}>
-  Edit profile
-</button>
+            <div className="profile-actions profile-view-actions">
+              <button ref={editButtonRef} type="button" onClick={edit}>
+                Edit profile
+              </button>
+              <DeleteAccountSection />
+            </div>
           </>
         )}
         <div role="status">{message}</div>
