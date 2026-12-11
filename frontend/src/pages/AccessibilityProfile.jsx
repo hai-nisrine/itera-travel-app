@@ -34,11 +34,15 @@ const [selected, setSelected] = useState(initialSelected)
 const [notes, setNotes] = useState(initial?.additional_info || '')
 const [consent, setConsent] = useState(false)
 
+const notesFilled = notes.trim().length > 0
+
   function toggle(id) {
     setSelected((sel) => (sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]))
   }
 
   async function handleSave() {
+  if (!notesFilled || !consent) return
+
   const profile = {
     wheelchair_mobility_accessible: selected.includes('wheelchair'),
     visual_assistance: selected.includes('visual'),
@@ -47,7 +51,7 @@ const [consent, setConsent] = useState(false)
     trained_personal_assistant: selected.includes('helper'),
     service_animal_support: selected.includes('serviceAnimal'),
     medical_equipment_storage: selected.includes('medicalEquipment'),
-    additional_info: notes,
+    additional_info: notes.trim(),
     consent
   }
 
@@ -89,11 +93,20 @@ const [consent, setConsent] = useState(false)
           ))}
 
           <div className="field" style={{ marginTop: 20 }}>
-            <label>Additional info or notes</label>
+            <label htmlFor="travel-prefs">
+              What kind of trips do you enjoy? <span aria-hidden="true">*</span>
+            </label>
+            <p className="sub" id="travel-prefs-hint" style={{ margin: '4px 0 8px' }}>
+              Tell us what you love and what you'd rather skip. We'll use it to pick trips you'll actually like.
+            </p>
             <textarea
+              id="travel-prefs"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. Need step-free van transfers and ground-floor room with roll-in shower"
+              required
+              aria-required="true"
+              aria-describedby="travel-prefs-hint"
+              placeholder="e.g. I love the beach and slow, relaxed days. I'm not a fan of crowded markets or long city tours."
             />
           </div>
 
@@ -105,12 +118,11 @@ const [consent, setConsent] = useState(false)
             />
             <span>
               I agree that Itera stores my accessibility needs to match me with trips,
-              and shares them only with the agencies I reserve with. I can change or
-              delete them anytime.
+              and shares them only with the agencies I reserve with. I can change them anytime.
             </span>
           </label>
 
-          <button className="save-btn" disabled={loading || !consent} onClick={handleSave}>
+          <button className="save-btn" disabled={loading || !consent || !notesFilled} onClick={handleSave}>
             {loading ? 'Saving…' : <>Save &amp; Explore Trips <span aria-hidden="true">→</span></>}
           </button>
         </div>
