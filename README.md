@@ -2,7 +2,7 @@
 
 Itera is a platform for accessible group trips in Morocco. Travel agencies describe a trip in plain words, and the Itera agent turns it into a complete listing, asking only about what is missing. Travelers tick their accessibility needs once, and they only ever see trips that support those needs, ranked by an AI that explains why each trip fits them.
 
-**Team:** [NAME], [NAME], [NAME], [NAME]
+**Team:** Adam Lahhane, Nisrine Haida, Shahd Islam, Adam Akhaddar
 
 **Stack:** React and Vite for the frontend, Node.js and Express for the backend, PostgreSQL for the database, OpenAI for the AI, Docker Compose for local development. In production, the frontend is on Vercel, the backend on Render and the database on Neon.
 
