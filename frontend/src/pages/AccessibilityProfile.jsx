@@ -13,6 +13,29 @@ export const OPTIONS = [
   { id: 'medicalEquipment', label:'Medical Equipment & Storage', desc: 'Storage, charging, and refrigeration for medical equipment'}
 
 ]
+const LANDING_NEEDS_MAP = {
+  wheelchair_mobility_accessible: 'wheelchair',
+  visual_assistance: 'visual',
+  deaf_sign_support: 'hearing',
+  sensory_friendly: 'sensory',
+  trained_personal_assistant: 'helper',
+  service_animal_support: 'serviceAnimal',
+  medical_equipment_storage: 'medicalEquipment'
+}
+
+function getLandingNeeds() {
+  try {
+    const needs = JSON.parse(
+      sessionStorage.getItem('landingNeeds') || '[]'
+    )
+
+    return Array.isArray(needs)
+      ? needs.map(key => LANDING_NEEDS_MAP[key]).filter(Boolean)
+      : []
+  } catch {
+    return []
+  }
+}
 
 export default function AccessibilityProfile() {
   const { user, saveProfile, loading } = useAuth()
@@ -28,11 +51,14 @@ export default function AccessibilityProfile() {
       initial.service_animal_support && 'serviceAnimal',
       initial.medical_equipment_storage && 'medicalEquipment'
     ].filter(Boolean)
-  : []
+  : getLandingNeeds()
 
-const [selected, setSelected] = useState(initialSelected)
+const [selected, setSelected] = useState(() => [
+  ...new Set([...initialSelected, ...getLandingNeeds()])
+])
 const [notes, setNotes] = useState(initial?.additional_info || '')
 const [consent, setConsent] = useState(false)
+
 
 const notesFilled = notes.trim().length > 0
 
@@ -57,7 +83,10 @@ const notesFilled = notes.trim().length > 0
 
   const res = await saveProfile(profile)
 
-  if (res.ok) navigate('/home')
+  if (res.ok) {
+  sessionStorage.removeItem('landingNeeds')
+  navigate('/home')
+}
 }
 
   return (

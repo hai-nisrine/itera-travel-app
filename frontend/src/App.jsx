@@ -11,11 +11,16 @@ import OrganizerDashboard from './pages/organizer/Dashboard.jsx'
 import MyDrafts from './pages/organizer/MyDrafts.jsx'
 import Home from './pages/Home.jsx'
 import TripDetails from './pages/TripDetails.jsx'
+import Landing from './pages/Landing.jsx'
 
 function RootRedirect() {
   const { user, checking } = useAuth()
+
   if (checking) return null
-  return <Navigate to={user ? homeFor(user.role) : '/login'} replace />
+
+  return user
+    ? <Navigate to={homeFor(user.role)} replace />
+    : <Landing />
 }
 
 function AppRoutes() {

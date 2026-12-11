@@ -17,7 +17,9 @@ export default function NewDraft() {
   const firstName = user?.name?.split(' ')[0] || 'there'
 
   const [drafts, setDrafts] = useState([])
-  const [prompt, setPrompt] = useState('')
+const [prompt, setPrompt] = useState(
+  () => sessionStorage.getItem('landingPrompt') || ''
+)  
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [toast, setToast] = useState('')
@@ -49,6 +51,7 @@ export default function NewDraft() {
       setError(res.error)
       return
     }
+    sessionStorage.removeItem('landingPrompt')
     // the draft is saved and Itera has answered: continue in the draft chat
     navigate(`/organizer/drafts/${res.data.draft.id}`, {
       state: { justCreated: true, aiError: res.data.aiError },
