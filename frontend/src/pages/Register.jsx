@@ -79,28 +79,40 @@ export default function Register() {
 
           {isAgency && (
             <div className="field">
-              <label>Agency name</label>
-              <input type="text" required value={agency_name} onChange={(e) => setAgencyName(e.target.value)} placeholder="Enter your agency name" />
+              <label htmlFor="signup-agency">Agency name</label>
+              <input id="signup-agency" name="organization" type="text" autoComplete="organization" required value={agency_name} onChange={(e) => setAgencyName(e.target.value)} placeholder="Enter your agency name" />
             </div>
           )}
           <div className="field">
-            <label>{isAgency ? 'Your name' : 'Username'}</label>
-            <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder={isAgency ? 'Enter your name' : 'Enter your username'} />
+            <label htmlFor="signup-name">{isAgency ? 'Your name' : 'Username'}</label>
+            {/* not the login: browsers must not put the email here */}
+            <input
+              id="signup-name"
+              name={isAgency ? 'name' : 'nickname'}
+              type="text"
+              autoComplete={isAgency ? 'name' : 'nickname'}
+              autoCapitalize={isAgency ? 'words' : 'none'}
+              spellCheck={false}
+              required value={name} onChange={(e) => setName(e.target.value)} placeholder={isAgency ? 'Enter your name' : 'Enter your username'} />
           </div>
           {isAgency && (
             <div className="field">
-              <label>City</label>
-              <input type="text" required value={city} onChange={(e) => setCity(e.target.value)} placeholder="Enter your city" />
+              <label htmlFor="signup-city">City</label>
+              <input id="signup-city" name="city" type="text" autoComplete="address-level2" required value={city} onChange={(e) => setCity(e.target.value)} placeholder="Enter your city" />
             </div>
           )}
           <div className="field">
-            <label>{isAgency ? 'Work email' : 'Email'}</label>
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={isAgency ? 'Enter your work email' : 'Enter your email'} />
+            <label htmlFor="signup-email">{isAgency ? 'Work email' : 'Email'}</label>
+            {/* the email is the login, so password managers save it as the username */}
+            <input id="signup-email" name="email" type="email" autoComplete="username" inputMode="email" autoCapitalize="none" spellCheck={false} required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={isAgency ? 'Enter your work email' : 'Enter your email'} />
           </div>
           <div className="field">
-            <label>Phone number</label>
+            <label htmlFor="signup-phone">Phone number</label>
             <input
+              id="signup-phone"
+              name="tel"
               type="tel"
+              autoComplete="tel"
               inputMode="tel"
               required
               maxLength={20}
@@ -110,9 +122,12 @@ export default function Register() {
             />
           </div>
           <div className="field">
-            <label>Password</label>
+            <label htmlFor="signup-password">Password</label>
             <input
+              id="signup-password"
+              name="new-password"
               type="password"
+              autoComplete="new-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
