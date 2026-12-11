@@ -119,6 +119,18 @@ router.get('/', authenticate, requireRole('traveler'), async (req, res) => {
             allowCall: () => takeAiCall(`match-${req.userId}`)
         });
 
+        // remember which trips the agent showed, for the monitoring KPI (never breaks the page)
+        if (picks.length > 0) {
+            try {
+                await pool.query(
+                    'INSERT INTO match_logs (traveler_id, trip_ids, ranked_by) VALUES ($1, $2, $3)',
+                    [req.userId, picks.map(({ trip }) => trip.id), rankedBy]
+                );
+            } catch (err) {
+                console.error('Could not log matches:', err.message);
+            }
+        }
+        
         res.json(picks.map(({ trip, reason }) => ({
             ...trip,
             price_mad: Number(trip.price_mad),
