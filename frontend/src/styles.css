@@ -62,8 +62,16 @@ h1, h2, legend {
   border-bottom: 1px solid var(--line);
 }
 
-.navbar .wordmark {
-  font-size: 20px;
+.navbar-brand {
+  display: flex;
+  align-items: center;
+}
+
+/* same logo as the traveler nav, a bit smaller to fit the 64px bar */
+.navbar-brand img {
+  display: block;
+  width: auto;
+  height: 40px;
 }
 
 .page-content {
