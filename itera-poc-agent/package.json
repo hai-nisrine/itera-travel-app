@@ -9,7 +9,8 @@
     "test:llm": "node llm/testLLM.js",
     "chat": "node organizer/chatCLI.js",
     "eval:listing": "node eval/runListing.js",
-    "eval:traveler": "node eval/runTraveler.js"
+    "eval:traveler": "node eval/runTraveler.js",
+    "eval:5": "node eval/run5.js"
   },
   "engines": {
     "node": ">=20"
