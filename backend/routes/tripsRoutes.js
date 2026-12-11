@@ -42,6 +42,44 @@ const ACCESSIBILITY_NEEDS = [
         description: 'Safe, accessible storage and power access for mobility or medical equipment.'
     }
 ];
+router.get('/featured', async (req, res) => {
+    try {
+        const result = await pool.query(`
+            SELECT
+                t.id,
+                t.title,
+                t.destination,
+                t.image_url,
+                t.price_mad,
+                t.start_date,
+                t.end_date,
+                t.spots_left
+            FROM trips AS t
+            JOIN trip_accessibility AS a ON a.trip_id = t.id
+            WHERE t.status = 'published'
+            AND (
+                a.wheelchair_mobility_accessible = TRUE
+                OR a.visual_assistance = TRUE
+                OR a.deaf_sign_support = TRUE
+                OR a.sensory_friendly = TRUE
+                OR a.trained_personal_assistant = TRUE
+                OR a.service_animal_support = TRUE
+                OR a.medical_equipment_storage = TRUE
+            )
+              AND t.spots_left > 0
+              AND t.start_date >= CURRENT_DATE
+            ORDER BY t.start_date ASC
+            LIMIT 3
+        `);
+
+        return res.json(result.rows);
+    } catch (err) {
+        console.error('Failed to load featured trips:', err.message);
+        return res.status(500).json({
+            error: 'Could not load featured trips.'
+        });
+    }
+});
 
 router.get('/:id', authenticate, requireRole('traveler'), async (req, res) => {
     const tripId = Number(req.params.id);
