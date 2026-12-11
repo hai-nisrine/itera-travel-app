@@ -12,6 +12,7 @@ import MyDrafts from './pages/organizer/MyDrafts.jsx'
 import Home from './pages/Home.jsx'
 import TripDetails from './pages/TripDetails.jsx'
 import Landing from './pages/Landing.jsx'
+import SmoothScroll from './components/SmoothScroll.jsx'
 
 function RootRedirect() {
   const { user, checking } = useAuth()
@@ -75,6 +76,7 @@ function AppRoutes() {
 export default function App() {
   return (
     <AuthProvider>
+      <SmoothScroll />
       <AppRoutes />
     </AuthProvider>
   )
