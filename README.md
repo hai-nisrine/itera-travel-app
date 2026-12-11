@@ -121,11 +121,15 @@ All secrets (API keys, the Neon URL, the deploy hooks) live in GitHub's reposito
 
 ## 4. Monitoring
 
-We watch two KPIs on our Grafana Cloud dashboard:
+We watch two KPIs on our Grafana Cloud dashboard: [Itera monitoring board](https://dreamynewt300.grafana.net/public-dashboards/9e2aa63cabcb47a985c4014c45a96e86)
 
 | KPI | What it measures | Number that would worry us |
 |---|---|---|
 | API uptime (technical) | Share of 1-minute health checks on the live backend that succeeded in the last 24 hours | Below 99% |
-| Draft completion rate (agent) | Share of drafts started with the Itera agent that the agency publishes, last 30 days | Below 30% |
+| Match acceptance rate (agent) | Out of the travelers shown the matching agent's top picks in the last 30 days, the share who reserved one of them | Below 20% |
 
-The uptime checks come from Grafana Synthetic Monitoring. The completion rate is read from the database with a read-only user. UptimeRobot also checks the API and the frontend every 5 minutes and emails the team if either goes down.
+The uptime checks come from Grafana Synthetic Monitoring, with probes in Frankfurt and London. If 2 or more checks fail within 5 minutes, Grafana emails the whole team.
+
+For the match acceptance rate, the backend saves which trips the agent showed each traveler (the `match_logs` table). Grafana compares those picks with the reservations, using a read-only database user that can only see the tables it needs. Only picks made by the AI count; if the AI fails and the app falls back to its rule-based ranking, those visits are left out.
+
+UptimeRobot also pings the API and the frontend every 5 minutes. This keeps the free Render server awake, so the app doesn't take a minute to load.
