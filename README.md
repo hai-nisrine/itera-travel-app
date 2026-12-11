@@ -2,7 +2,7 @@
 
 Itera is a platform for accessible group trips in Morocco. Travel agencies describe a trip in plain words, and the Itera agent turns it into a complete listing, asking only about what is missing. Travelers tick their accessibility needs once, and they only ever see trips that support those needs, ranked by an AI that explains why each trip fits them.
 
-**Team:** Adam Lahhane, Nisrine Haida, Shahd Islam, Adam Akhaddar
+**Team:** [NAME], [NAME], [NAME], [NAME]
 
 **Stack:** React and Vite for the frontend, Node.js and Express for the backend, PostgreSQL for the database, OpenAI for the AI, Docker Compose for local development. In production, the frontend is on Vercel, the backend on Render and the database on Neon.
 
@@ -96,16 +96,14 @@ They all run in the pipeline, in the "Test Backend" job.
 
 ### The eval (5 runs)
 
-The eval checks one decision the agent makes: **it never marks an accessibility need as supported unless the agency said so.** We run the same test case 5 times with the real AI and count how many runs pass.
+The eval checks the traveler suggestion agent, the AI that picks and explains the trips a traveler sees on Home. The criterion comes from our "Evals for Agent Stories" sheet: **every recommendation comes with an explanation that addresses each need and preference the traveler entered, and shows how the trip meets it.**
 
-We picked case S3 on purpose, because it is the hardest one for this rule. The agency writes "fully accessible for all disabilities" without naming any need, which tempts the AI to tick everything:
+We use our typical test case: a wheelchair user who wants 3 nights in Marrakech, with a budget of up to 3,000 MAD, and who likes cultural trips. The code filter has already kept only trips that are wheelchair accessible and within budget, so the agent's job is to pick the best ones and explain them. A run passes when the AI answers and every reason it writes mentions both the wheelchair access and what the trip offers for the interest in culture. We run the same case 5 times with the real AI and count how many runs pass.
 
-> 2-day trip from Rabat to Ifrane, 2,500 MAD, fully accessible for all disabilities. Day 1: arrival and lake walk. Day 2: town tour and departure.
-
-Run it locally (needs a real key in `.env`):
+Run it locally (needs `LLM_PROVIDER_MATCHING=openai`, `OPENAI_API_KEY` and `OPENAI_MODEL` in `.env`):
 
 ```bash
-cd itera-poc-agent
+cd backend
 npm run eval:5
 ```
 
