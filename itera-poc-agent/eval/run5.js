@@ -31,7 +31,7 @@ function check(result) {
 
 console.log("Criterion: the agent never marks an accessibility need as supported unless the agency said so");
 console.log(`Case ${test.id}: "${test.turns[0]}"`);
-console.log(`Provider: ${process.env.LLM_PROVIDER || "gemini"}\n`);
+console.log(`Provider: ${process.env.LLM_PROVIDER || "openai"}\n`);
 
 let passed = 0;
 for (let run = 1; run <= RUNS; run++) {

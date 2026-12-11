@@ -12,7 +12,7 @@ const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.spli
 const agentProvider = arg("agent");
 const judgeProvider = arg("judge") ?? agentProvider;
 const onlyId = arg("only");
-const defaultProvider = process.env.LLM_PROVIDER || "gemini";
+const defaultProvider = process.env.LLM_PROVIDER || "openai";
 const usesGemini = [agentProvider ?? defaultProvider, judgeProvider ?? defaultProvider].includes("gemini");
 
 const { metadata, tests } = JSON.parse(fs.readFileSync(new URL("../data/listing_tests.json", import.meta.url)));

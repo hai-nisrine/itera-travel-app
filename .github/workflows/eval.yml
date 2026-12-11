@@ -1,0 +1,39 @@
+name: Agent eval (5 runs)
+
+# Started by hand: Actions tab, "Agent eval (5 runs)", Run workflow.
+# It calls the real AI, so it doesn't run on every push.
+on: workflow_dispatch
+
+jobs:
+  eval:
+    name: Run the eval 5 times
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: itera-poc-agent
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run the eval 5 times
+        env:
+          LLM_PROVIDER: openai
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+        run: node eval/run5.js | tee result.txt
+
+      - name: Show the result on the run page
+        run: |
+          echo '## Agent eval: 5 runs' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat result.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
