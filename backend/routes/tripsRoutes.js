@@ -53,7 +53,14 @@ router.get('/featured', async (req, res) => {
                 t.price_mad,
                 t.start_date,
                 t.end_date,
-                t.spots_left
+                t.spots_left,
+                a.wheelchair_mobility_accessible,
+                a.visual_assistance,
+                a.deaf_sign_support,
+                a.sensory_friendly,
+                a.trained_personal_assistant,
+                a.service_animal_support,
+                a.medical_equipment_storage
             FROM trips AS t
             JOIN trip_accessibility AS a ON a.trip_id = t.id
             WHERE t.status = 'published'
@@ -69,7 +76,7 @@ router.get('/featured', async (req, res) => {
               AND t.spots_left > 0
               AND t.start_date >= CURRENT_DATE
             ORDER BY t.start_date ASC
-            LIMIT 3
+            LIMIT 5
         `);
 
         return res.json(result.rows);

@@ -2,7 +2,7 @@
 
 Itera is a platform for accessible group trips in Morocco. Travel agencies describe a trip in plain words, and the Itera agent turns it into a complete listing, asking only about what is missing. Travelers tick their accessibility needs once, and they only ever see trips that support those needs, ranked by an AI that explains why each trip fits them.
 
-**Team:** [NAME], [NAME], [NAME], [NAME]
+**Team:** Nisrine Haida, Adam Lahhane, Shahd Islam, Adam Akhaddar
 
 **Stack:** React and Vite for the frontend, Node.js and Express for the backend, PostgreSQL for the database, OpenAI for the AI, Docker Compose for local development. In production, the frontend is on Vercel, the backend on Render and the database on Neon.
 
@@ -125,11 +125,16 @@ We watch two KPIs on our Grafana Cloud dashboard: [Itera monitoring board](https
 
 | KPI | What it measures | Number that would worry us |
 |---|---|---|
-| API uptime (technical) | Share of 1-minute health checks on the live backend that succeeded in the last 24 hours | Below 99% |
+| API uptime (technical) | Share of the health checks on the live backend that succeeded in the last 24 hours. A check runs every minute from Frankfurt and London. | Below 99% |
 | Match acceptance rate (agent) | Out of the travelers shown the matching agent's top picks in the last 30 days, the share who reserved one of them | Below 20% |
 
-The uptime checks come from Grafana Synthetic Monitoring, with probes in Frankfurt and London. If 2 or more checks fail within 5 minutes, Grafana emails the whole team.
+**How to read the board**
 
-For the match acceptance rate, the backend saves which trips the agent showed each traveler (the `match_logs` table). Grafana compares those picks with the reservations, using a read-only database user that can only see the tables it needs. Only picks made by the AI count; if the AI fails and the app falls back to its rule-based ranking, those visits are left out.
+- **API uptime** is a status bar for each probe location. It stays green while the backend answers, and any outage shows up as a red block at the time it happened. If 2 or more checks fail within 5 minutes, Grafana emails the whole team.
+- **Match acceptance rate** is a gauge. The needle shows the current rate; the red zone below 20% is where we'd start worrying that the agent isn't picking trips people actually want.
 
-UptimeRobot also pings the API and the frontend every 5 minutes. This keeps the free Render server awake, so the app doesn't take a minute to load.
+**Where the data comes from**
+
+The uptime checks come from Grafana Synthetic Monitoring. For the match acceptance rate, the backend saves which trips the agent showed each traveler (the `match_logs` table), and Grafana compares those picks with the reservations through a read-only database user. Only picks made by the AI count; if the AI fails and the app falls back to its rule-based ranking, those visits are left out.
+
+UptimeRobot also pings the API and the frontend every 5 minutes, which keeps the free Render server awake so the app loads quickly.
