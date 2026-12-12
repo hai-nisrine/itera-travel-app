@@ -4,7 +4,7 @@ import PageShell from '../components/PageShell.jsx'
 import AuthLayout from '../components/AuthLayout.jsx'
 import RoleToggle from '../components/RoleToggle.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
-import registerHero from '../assets/register-hero.jpg'
+import registerHero from '../assets/register-hero.webp'
 
 // same rules as the backend (validators/signupValidator.js)
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/
